@@ -14,14 +14,13 @@ const CONFIG = {
     },
 
     camposDestino: {
-        codigo: "Title",
-        descricao: "Descri_x00e7__x00e3_o",
+        codigoMaterial: "C_x00f3_digodoCat_x00e1_logo",
+        itemLookupId: "item0Id",
         aprovisionadorId: "AprovisionadorId",
         solicitanteId: "SolicitanteId",
-        solicitanteEmail: "EmailSolicitante",
-        // Confirme o InternalName exato da coluna de Área de custo na lista 444F587E-3463-4611-9065-2F5B8DDB0916
-        areaCusto: "Area_x0020_de_x0020_Custo",
-        quantidade: "quantidade"
+        quantidade: "Quantidade0",
+        // Preencha apenas se houver coluna de área de custo confirmada na lista de destino
+        areaCusto: ""
     }
 };
 
@@ -369,12 +368,6 @@ async function enviarSolicitacao(e) {
         return;
     }
 
-    if (!areaCusto) {
-        mensagem("Informe a Área de custo.", true);
-        $("areaCusto").focus();
-        return;
-    }
-
     if (!produtoSelecionado) {
         mensagem("Pesquise e selecione um material do catálogo.", true);
         $("produto").focus();
@@ -401,22 +394,27 @@ async function enviarSolicitacao(e) {
         const d = CONFIG.camposDestino;
         const payload = {
             "__metadata": { "type": entityType },
-            [d.codigo]: produtoSelecionado.codigo,
-            [d.descricao]: produtoSelecionado.descricao,
-            [d.areaCusto]: areaCusto,
             [d.quantidade]: quantidade
         };
 
-        if (produtoSelecionado.aprovisionadorId) {
+        if (d.codigoMaterial && produtoSelecionado.codigo) {
+            payload[d.codigoMaterial] = produtoSelecionado.codigo;
+        }
+
+        if (d.itemLookupId && produtoSelecionado.id) {
+            payload[d.itemLookupId] = produtoSelecionado.id;
+        }
+
+        if (d.aprovisionadorId && produtoSelecionado.aprovisionadorId) {
             payload[d.aprovisionadorId] = produtoSelecionado.aprovisionadorId;
         }
 
-        if (usuarioSelecionado.id) {
+        if (d.solicitanteId && usuarioSelecionado.id) {
             payload[d.solicitanteId] = usuarioSelecionado.id;
         }
 
-        if (usuarioSelecionado.email && d.solicitanteEmail) {
-            payload[d.solicitanteEmail] = usuarioSelecionado.email;
+        if (d.areaCusto && areaCusto) {
+            payload[d.areaCusto] = areaCusto;
         }
 
         const url = CONFIG.site +
