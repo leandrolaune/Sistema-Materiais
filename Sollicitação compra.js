@@ -1,0 +1,491 @@
+(function () {
+"use strict";
+
+const CONFIG = {
+    site: "https://globalvale.sharepoint.com/sites/MateriaisFerroviriosVPEFC",
+
+    // GUID da lista de Catálogo (e destino padrão atual)
+    catalogo: "849DD99A-3093-47B3-AC21-4B218EED62AA",
+
+    // Se a lista onde você salva as solicitações tiver outro GUID, troque aqui:
+    destino: "849DD99A-3093-47B3-AC21-4B218EED62AA",
+
+    // Nomes internos (Internal Names) das colunas da lista de catálogo
+    campos: {
+        codigo: "Title",
+        descricao: "Descri_x00e7__x00e3_o",
+        aprovisionador: "Aprovisionador"
+    },
+
+    // Nomes internos das colunas na lista de DESTINO ao salvar
+    // Ajuste caso algum nome interno seja diferente no seu SharePoint
+    camposDestino: {
+        codigo: "Title",
+        descricao: "Descri_x00e7__x00e3_o",
+        aprovisionadorId: "AprovisionadorId",
+        solicitanteId: "SolicitanteId",
+        areaCusto: "AreaDeCusto",
+        quantidade: "Quantidade"
+    }
+};
+
+const $ = id => document.getElementById(id);
+
+let produtoSelecionado = null;
+let usuarioSelecionado = null;
+
+let timerProduto = null;
+let timerUsuario = null;
+
+let versaoProduto = 0;
+let versaoUsuario = 0;
+
+function mensagem(texto, erro = false) {
+    const el = $("mensagem");
+    el.textContent = texto;
+
+    if (!texto) {
+        el.className = "mensagem";
+        return;
+    }
+
+    el.className = erro ? "mensagem erro" : "mensagem sucesso";
+}
+
+function escaparOData(valor) {
+    return String(valor).replace(/'/g, "''");
+}
+
+async function consultar(url) {
+    const resposta = await fetch(url, {
+        method: "GET",
+        credentials: "same-origin",
+        headers: {
+            Accept: "application/json;odata=nometadata"
+        }
+    });
+
+    if (!resposta.ok) {
+        let detalhe = "";
+        try {
+            const corpo = await resposta.json();
+            detalhe = corpo.error?.message?.value ||
+                      corpo.error?.message || "";
+        } catch (e) {}
+
+        throw new Error(
+            "HTTP " + resposta.status +
+            (detalhe ? ": " + detalhe : "")
+        );
+    }
+
+    return resposta.json();
+}
+
+async function obterFormDigest() {
+    const resposta = await fetch(CONFIG.site + "/_api/contextinfo", {
+        method: "POST",
+        credentials: "same-origin",
+        headers: {
+            Accept: "application/json;odata=nometadata"
+        }
+    });
+
+    if (!resposta.ok) {
+        throw new Error("Não foi possível obter o token de segurança (RequestDigest).");
+    }
+
+    const dados = await resposta.json();
+    return dados.FormDigestValue;
+}
+
+async function obterListItemEntityTypeFullName(listGuid) {
+    const url = CONFIG.site +
+        "/_api/web/lists(guid'" + listGuid + "')?$select=ListItemEntityTypeFullName";
+
+    const dados = await consultar(url);
+    return dados.ListItemEntityTypeFullName;
+}
+
+function fecharLista(id) {
+    $(id).style.display = "none";
+}
+
+function criarOpcao(titulo, subtitulo, callback) {
+    const botao = document.createElement("button");
+    botao.type = "button";
+    botao.className = "sugestao";
+
+    const nome = document.createElement("strong");
+    nome.textContent = titulo;
+
+    const detalhe = document.createElement("small");
+    detalhe.textContent = subtitulo;
+
+    botao.append(nome, detalhe);
+    botao.addEventListener("click", callback);
+
+    return botao;
+}
+
+function mostrarOpcoes(id, opcoes) {
+    const lista = $(id);
+    lista.replaceChildren();
+
+    if (!opcoes.length) {
+        fecharLista(id);
+        return;
+    }
+
+    opcoes.forEach(opcao => lista.appendChild(opcao));
+    lista.style.display = "block";
+}
+
+/* ======================================
+   PESQUISA DE PRODUTOS
+====================================== */
+
+async function consultarProdutos(termo) {
+    const c = CONFIG.campos;
+
+    const base = CONFIG.site +
+        "/_api/web/lists(guid'" +
+        CONFIG.catalogo + "')/items";
+
+    const filtro =
+        "startswith(" + c.descricao +
+        ",'" + escaparOData(termo) + "')";
+
+    const params = new URLSearchParams({
+        "$select": [
+            "Id",
+            c.codigo,
+            c.descricao,
+            c.aprovisionador + "Id",
+            c.aprovisionador + "/Id",
+            c.aprovisionador + "/Title"
+        ].join(","),
+        "$expand": c.aprovisionador,
+        "$filter": filtro,
+        "$top": "20"
+    });
+
+    const dados = await consultar(base + "?" + params.toString());
+    return dados.value || [];
+}
+
+async function pesquisarProduto() {
+    const termo = $("produto").value.trim();
+    const versao = ++versaoProduto;
+
+    if (!termo) {
+        fecharLista("listaProdutos");
+        $("statusProduto").textContent = "Digite o nome do material.";
+        return;
+    }
+
+    $("statusProduto").textContent = "Pesquisando no catálogo...";
+
+    try {
+        const resultados = await consultarProdutos(termo);
+        if (versao !== versaoProduto) return;
+
+        const opcoes = resultados.map(produto => {
+            const c = CONFIG.campos;
+            return criarOpcao(
+                produto[c.descricao] || "Sem descrição",
+                "Código: " + (produto[c.codigo] || "Não informado"),
+                () => selecionarProduto(produto)
+            );
+        });
+
+        mostrarOpcoes("listaProdutos", opcoes);
+
+        $("statusProduto").textContent = resultados.length
+            ? resultados.length + " material(is) encontrado(s)."
+            : "Nenhum material encontrado. Tente o início da descrição.";
+
+    } catch (erro) {
+        if (versao !== versaoProduto) return;
+
+        fecharLista("listaProdutos");
+        $("statusProduto").textContent = "Erro na pesquisa: " + erro.message;
+        mensagem("Não foi possível consultar o catálogo: " + erro.message, true);
+    }
+}
+
+function selecionarProduto(produto) {
+    const c = CONFIG.campos;
+    const pessoa = produto[c.aprovisionador];
+
+    produtoSelecionado = {
+        id: produto.Id,
+        codigo: produto[c.codigo] || "",
+        descricao: produto[c.descricao] || "",
+        aprovisionadorId:
+            produto[c.aprovisionador + "Id"] ||
+            pessoa?.Id || null,
+        aprovisionadorNome:
+            pessoa?.Title || "Não informado"
+    };
+
+    $("produto").value = produtoSelecionado.descricao;
+    $("infoCodigo").textContent = produtoSelecionado.codigo || "N/A";
+    $("infoDescricao").textContent = produtoSelecionado.descricao;
+    $("infoAprovisionador").textContent = produtoSelecionado.aprovisionadorNome;
+
+    $("painelMaterial").style.display = "block";
+    fecharLista("listaProdutos");
+
+    $("statusProduto").textContent = "Material selecionado com sucesso.";
+    mensagem("");
+}
+
+/* ======================================
+   PESQUISA DE USUÁRIOS
+====================================== */
+
+async function consultarUsuarios(termo) {
+    const filtro =
+        "substringof('" + escaparOData(termo) +
+        "',Title) or substringof('" +
+        escaparOData(termo) + "',Email)";
+
+    const params = new URLSearchParams({
+        "$select": "Id,Title,Email",
+        "$filter": filtro,
+        "$top": "20"
+    });
+
+    const url = CONFIG.site + "/_api/web/siteusers?" + params.toString();
+    const dados = await consultar(url);
+
+    return (dados.value || []).filter(usuario => usuario.Email);
+}
+
+async function pesquisarUsuario() {
+    const termo = $("solicitante").value.trim();
+    const versao = ++versaoUsuario;
+
+    if (!termo) {
+        fecharLista("listaUsuarios");
+        $("statusUsuario").textContent = "Digite o nome ou e-mail do solicitante.";
+        return;
+    }
+
+    $("statusUsuario").textContent = "Pesquisando usuários...";
+
+    try {
+        const usuarios = await consultarUsuarios(termo);
+        if (versao !== versaoUsuario) return;
+
+        const opcoes = usuarios.map(usuario =>
+            criarOpcao(
+                usuario.Title,
+                usuario.Email,
+                () => selecionarUsuario(usuario)
+            )
+        );
+
+        mostrarOpcoes("listaUsuarios", opcoes);
+
+        $("statusUsuario").textContent = usuarios.length
+            ? usuarios.length + " usuário(s) encontrado(s)."
+            : "Nenhum usuário encontrado entre os usuários conhecidos deste site.";
+
+    } catch (erro) {
+        if (versao !== versaoUsuario) return;
+
+        fecharLista("listaUsuarios");
+        $("statusUsuario").textContent = "Erro na pesquisa: " + erro.message;
+    }
+}
+
+function selecionarUsuario(usuario) {
+    usuarioSelecionado = {
+        id: usuario.Id,
+        nome: usuario.Title,
+        email: usuario.Email
+    };
+
+    $("solicitante").value = usuario.Title;
+    fecharLista("listaUsuarios");
+    $("statusUsuario").textContent = usuario.Email + " selecionado.";
+    mensagem("");
+}
+
+/* ======================================
+   ENVIO PARA A LISTA DO SHAREPOINT
+====================================== */
+
+async function enviarSolicitacao(e) {
+    e.preventDefault();
+
+    const areaCusto = $("areaCusto").value.trim();
+    const quantidadeTexto = $("quantidade").value;
+    const quantidade = Number(quantidadeTexto);
+
+    if (!usuarioSelecionado) {
+        mensagem("Pesquise e selecione um solicitante válido.", true);
+        $("solicitante").focus();
+        return;
+    }
+
+    if (!areaCusto) {
+        mensagem("Informe a Área de Custo.", true);
+        $("areaCusto").focus();
+        return;
+    }
+
+    if (!produtoSelecionado) {
+        mensagem("Pesquise e selecione um material do catálogo.", true);
+        $("produto").focus();
+        return;
+    }
+
+    if (!quantidadeTexto || !Number.isSafeInteger(quantidade) || quantidade <= 0) {
+        mensagem("Informe uma quantidade inteira maior que zero.", true);
+        $("quantidade").focus();
+        return;
+    }
+
+    const btnSalvar = $("btnSalvar");
+    btnSalvar.disabled = true;
+    btnSalvar.textContent = "Enviando...";
+    mensagem("");
+
+    try {
+        const [digest, entityType] = await Promise.all([
+            obterFormDigest(),
+            obterListItemEntityTypeFullName(CONFIG.destino)
+        ]);
+
+        const d = CONFIG.camposDestino;
+        const payload = {
+            "__metadata": { "type": entityType },
+            [d.codigo]: produtoSelecionado.codigo,
+            [d.descricao]: produtoSelecionado.descricao,
+            [d.areaCusto]: areaCusto,
+            [d.quantidade]: quantidade
+        };
+
+        if (produtoSelecionado.aprovisionadorId) {
+            payload[d.aprovisionadorId] = produtoSelecionado.aprovisionadorId;
+        }
+
+        if (usuarioSelecionado.id) {
+            payload[d.solicitanteId] = usuarioSelecionado.id;
+        }
+
+        const url = CONFIG.site +
+            "/_api/web/lists(guid'" + CONFIG.destino + "')/items";
+
+        const resposta = await fetch(url, {
+            method: "POST",
+            credentials: "same-origin",
+            headers: {
+                "Accept": "application/json;odata=verbose",
+                "Content-Type": "application/json;odata=verbose",
+                "X-RequestDigest": digest
+            },
+            body: JSON.stringify(payload)
+        });
+
+        if (!resposta.ok) {
+            let detalhe = "";
+            try {
+                const corpo = await resposta.json();
+                detalhe = corpo.error?.message?.value || corpo.error?.message || "";
+            } catch (err) {}
+
+            throw new Error(
+                "HTTP " + resposta.status + (detalhe ? ": " + detalhe : "")
+            );
+        }
+
+        limparFormulario();
+        mensagem("Solicitação registrada com sucesso no SharePoint!");
+
+    } catch (erro) {
+        mensagem("Erro ao enviar solicitação: " + erro.message, true);
+    } finally {
+        btnSalvar.disabled = false;
+        btnSalvar.textContent = "Enviar solicitação";
+    }
+}
+
+function limparFormulario() {
+    produtoSelecionado = null;
+    usuarioSelecionado = null;
+
+    clearTimeout(timerProduto);
+    clearTimeout(timerUsuario);
+    versaoProduto++;
+    versaoUsuario++;
+
+    $("formCompras").reset();
+    $("painelMaterial").style.display = "none";
+
+    fecharLista("listaProdutos");
+    fecharLista("listaUsuarios");
+
+    $("statusProduto").textContent = "Pesquise e selecione um item do catálogo.";
+    $("statusUsuario").textContent = "Digite para pesquisar usuários do site.";
+}
+
+/* ======================================
+   INICIALIZAÇÃO
+====================================== */
+
+function iniciar() {
+    if (!$("formCompras")) {
+        console.error("Formulário de compras não encontrado.");
+        return;
+    }
+
+    $("produto").addEventListener("input", () => {
+        produtoSelecionado = null;
+        $("painelMaterial").style.display = "none";
+
+        clearTimeout(timerProduto);
+        versaoProduto++;
+        timerProduto = setTimeout(pesquisarProduto, 350);
+    });
+
+    $("solicitante").addEventListener("input", () => {
+        usuarioSelecionado = null;
+
+        clearTimeout(timerUsuario);
+        versaoUsuario++;
+        timerUsuario = setTimeout(pesquisarUsuario, 350);
+    });
+
+    $("btnPesquisarProduto").addEventListener("click", pesquisarProduto);
+    $("btnPesquisarUsuario").addEventListener("click", pesquisarUsuario);
+
+    $("btnLimpar").addEventListener("click", () => {
+        limparFormulario();
+        mensagem("");
+    });
+
+    $("formCompras").addEventListener("submit", enviarSolicitacao);
+
+    document.addEventListener("click", e => {
+        if (!e.target.closest("#campoProduto")) {
+            fecharLista("listaProdutos");
+        }
+        if (!e.target.closest("#campoUsuario")) {
+            fecharLista("listaUsuarios");
+        }
+    });
+
+    $("statusSistema").textContent = "Sistema pronto para envio.";
+}
+
+if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", iniciar);
+} else {
+    iniciar();
+}
+
+})();
