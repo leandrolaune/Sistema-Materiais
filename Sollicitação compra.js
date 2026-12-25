@@ -4,26 +4,21 @@
 const CONFIG = {
     site: "https://globalvale.sharepoint.com/sites/MateriaisFerroviriosVPEFC",
 
-    // GUID da lista de Catálogo (e destino padrão atual)
     catalogo: "849DD99A-3093-47B3-AC21-4B218EED62AA",
-
-    // Se a lista onde você salva as solicitações tiver outro GUID, troque aqui:
     destino: "849DD99A-3093-47B3-AC21-4B218EED62AA",
 
-    // Nomes internos (Internal Names) das colunas da lista de catálogo
     campos: {
         codigo: "Title",
         descricao: "Descri_x00e7__x00e3_o",
         aprovisionador: "Aprovisionador"
     },
 
-    // Nomes internos das colunas na lista de DESTINO ao salvar
-    // Ajuste caso algum nome interno seja diferente no seu SharePoint
     camposDestino: {
         codigo: "Title",
         descricao: "Descri_x00e7__x00e3_o",
         aprovisionadorId: "AprovisionadorId",
         solicitanteId: "SolicitanteId",
+        solicitanteEmail: "EmailSolicitante",
         areaCusto: "AreaDeCusto",
         quantidade: "Quantidade"
     }
@@ -39,6 +34,14 @@ let timerUsuario = null;
 
 let versaoProduto = 0;
 let versaoUsuario = 0;
+
+function normalizar(valor) {
+    return String(valor || "")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase()
+        .trim();
+}
 
 function mensagem(texto, erro = false) {
     const el = $("mensagem");
@@ -230,7 +233,7 @@ function selecionarProduto(produto) {
     };
 
     $("produto").value = produtoSelecionado.descricao;
-    $("infoCodigo").textContent = produtoSelecionado.codigo || "N/A";
+    $("infoCodigo").textContent = produtoSelecionado.codigo || "Não informado";
     $("infoDescricao").textContent = produtoSelecionado.descricao;
     $("infoAprovisionador").textContent = produtoSelecionado.aprovisionadorNome;
 
@@ -242,25 +245,49 @@ function selecionarProduto(produto) {
 }
 
 /* ======================================
-   PESQUISA DE USUÁRIOS
+   PESQUISA DE USUÁRIOS (NOME OU E-MAIL)
 ====================================== */
 
 async function consultarUsuarios(termo) {
-    const filtro =
-        "substringof('" + escaparOData(termo) +
-        "',Title) or substringof('" +
-        escaparOData(termo) + "',Email)";
+    const termoNorm = normalizar(termo);
+    let lista = [];
 
-    const params = new URLSearchParams({
-        "$select": "Id,Title,Email",
-        "$filter": filtro,
-        "$top": "20"
-    });
+    try {
+        const filtro =
+            "substringof('" + escaparOData(termo) +
+            "',Title) or substringof('" +
+            escaparOData(termo) + "',Email)";
+        const paramsFiltro = new URLSearchParams({
+            "$select": "Id,Title,Email,LoginName",
+            "$filter": filtro,
+            "$top": "30"
+        });
+        const dadosFiltro = await consultar(
+            CONFIG.site + "/_api/web/siteusers?" + paramsFiltro.toString()
+        );
+        lista = dadosFiltro.value || [];
+    } catch (e) {}
 
-    const url = CONFIG.site + "/_api/web/siteusers?" + params.toString();
-    const dados = await consultar(url);
+    if (!lista.length) {
+        const paramsBase = new URLSearchParams({
+            "$select": "Id,Title,Email,LoginName",
+            "$top": "250"
+        });
+        const dadosTodos = await consultar(
+            CONFIG.site + "/_api/web/siteusers?" + paramsBase.toString()
+        );
+        lista = dadosTodos.value || [];
+    }
 
-    return (dados.value || []).filter(usuario => usuario.Email);
+    return lista
+        .filter(usuario => {
+            if (!usuario.Title && !usuario.Email) return false;
+            const matchNome = normalizar(usuario.Title).includes(termoNorm);
+            const matchEmail = normalizar(usuario.Email).includes(termoNorm);
+            const matchLogin = normalizar(usuario.LoginName).includes(termoNorm);
+            return matchNome || matchEmail || matchLogin;
+        })
+        .slice(0, 20);
 }
 
 async function pesquisarUsuario() {
@@ -281,8 +308,8 @@ async function pesquisarUsuario() {
 
         const opcoes = usuarios.map(usuario =>
             criarOpcao(
-                usuario.Title,
-                usuario.Email,
+                usuario.Title || usuario.Email,
+                usuario.Email || usuario.LoginName || "Sem e-mail cadastrado",
                 () => selecionarUsuario(usuario)
             )
         );
@@ -291,7 +318,7 @@ async function pesquisarUsuario() {
 
         $("statusUsuario").textContent = usuarios.length
             ? usuarios.length + " usuário(s) encontrado(s)."
-            : "Nenhum usuário encontrado entre os usuários conhecidos deste site.";
+            : "Nenhum usuário encontrado por nome ou e-mail neste site.";
 
     } catch (erro) {
         if (versao !== versaoUsuario) return;
@@ -302,15 +329,25 @@ async function pesquisarUsuario() {
 }
 
 function selecionarUsuario(usuario) {
+    const emailExtraido =
+        usuario.Email ||
+        (usuario.LoginName && usuario.LoginName.includes("@")
+            ? usuario.LoginName.split("|").pop()
+            : "");
+
     usuarioSelecionado = {
         id: usuario.Id,
-        nome: usuario.Title,
-        email: usuario.Email
+        nome: usuario.Title || emailExtraido,
+        email: emailExtraido
     };
 
-    $("solicitante").value = usuario.Title;
+    $("solicitante").value = usuarioSelecionado.nome;
     fecharLista("listaUsuarios");
-    $("statusUsuario").textContent = usuario.Email + " selecionado.";
+
+    $("statusUsuario").textContent = usuarioSelecionado.email
+        ? usuarioSelecionado.email + " salvo para envio."
+        : usuarioSelecionado.nome + " selecionado (sem e-mail no perfil).";
+
     mensagem("");
 }
 
@@ -332,7 +369,7 @@ async function enviarSolicitacao(e) {
     }
 
     if (!areaCusto) {
-        mensagem("Informe a Área de Custo.", true);
+        mensagem("Informe a Área de custo.", true);
         $("areaCusto").focus();
         return;
     }
@@ -375,6 +412,10 @@ async function enviarSolicitacao(e) {
 
         if (usuarioSelecionado.id) {
             payload[d.solicitanteId] = usuarioSelecionado.id;
+        }
+
+        if (usuarioSelecionado.email && d.solicitanteEmail) {
+            payload[d.solicitanteEmail] = usuarioSelecionado.email;
         }
 
         const url = CONFIG.site +
@@ -430,7 +471,7 @@ function limparFormulario() {
     fecharLista("listaUsuarios");
 
     $("statusProduto").textContent = "Pesquise e selecione um item do catálogo.";
-    $("statusUsuario").textContent = "Digite para pesquisar usuários do site.";
+    $("statusUsuario").textContent = "Pesquise por nome ou e-mail do usuário.";
 }
 
 /* ======================================
