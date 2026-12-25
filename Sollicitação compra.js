@@ -5,7 +5,7 @@ const CONFIG = {
     site: "https://globalvale.sharepoint.com/sites/MateriaisFerroviriosVPEFC",
 
     catalogo: "849DD99A-3093-47B3-AC21-4B218EED62AA",
-    destino: "849DD99A-3093-47B3-AC21-4B218EED62AA",
+    destino: "444F587E-3463-4611-9065-2F5B8DDB0916",
 
     campos: {
         codigo: "Title",
@@ -19,8 +19,9 @@ const CONFIG = {
         aprovisionadorId: "AprovisionadorId",
         solicitanteId: "SolicitanteId",
         solicitanteEmail: "EmailSolicitante",
-        areaCusto: "AreaDeCusto",
-        quantidade: "Quantidade"
+        // Confirme o InternalName exato da coluna de Área de custo na lista 444F587E-3463-4611-9065-2F5B8DDB0916
+        areaCusto: "Area_x0020_de_x0020_Custo",
+        quantidade: "quantidade"
     }
 };
 
