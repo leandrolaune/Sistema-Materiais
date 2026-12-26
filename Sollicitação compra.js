@@ -16,7 +16,7 @@ const CONFIG = {
     camposDestino: {
         titulo: "Title",
         solicitanteId: "SolicitanteId",
-        itemLookupId: "",
+        itemLookupId: "item0Id",
         codigoMaterial: "C_x00f3_digodoCat_x00e1_logo",
         aprovisionadorId: "AprovisionadorId",
         quantidade: "Quantidade0",
@@ -145,6 +145,10 @@ function mostrarOpcoes(id, opcoes) {
     lista.style.display = "block";
 }
 
+/* ======================================
+   PESQUISA DE PRODUTOS
+====================================== */
+
 async function consultarProdutos(termo) {
     const c = CONFIG.campos;
 
@@ -240,6 +244,10 @@ function selecionarProduto(produto) {
     $("statusProduto").textContent = "Material selecionado com sucesso.";
     mensagem("");
 }
+
+/* ======================================
+   PESQUISA DE USUÁRIOS (NOME OU E-MAIL)
+====================================== */
 
 async function consultarUsuarios(termo) {
     const termoNorm = normalizar(termo);
@@ -344,30 +352,9 @@ function selecionarUsuario(usuario) {
     mensagem("");
 }
 
-async function enviarPayload(url, digest, payload) {
-    const resposta = await fetch(url, {
-        method: "POST",
-        credentials: "same-origin",
-        headers: {
-            "Accept": "application/json;odata=verbose",
-            "Content-Type": "application/json;odata=verbose",
-            "X-RequestDigest": digest
-        },
-        body: JSON.stringify(payload)
-    });
-
-    if (!resposta.ok) {
-        let detalhe = "";
-        try {
-            const corpo = await resposta.json();
-            detalhe = corpo.error?.message?.value || corpo.error?.message || "";
-        } catch (err) {}
-
-        throw new Error(
-            "HTTP " + resposta.status + (detalhe ? ": " + detalhe : "")
-        );
-    }
-}
+/* ======================================
+   ENVIO PARA A LISTA DO SHAREPOINT
+====================================== */
 
 async function enviarSolicitacao(e) {
     e.preventDefault();
@@ -379,6 +366,12 @@ async function enviarSolicitacao(e) {
     if (!usuarioSelecionado) {
         mensagem("Pesquise e selecione um solicitante válido.", true);
         $("solicitante").focus();
+        return;
+    }
+
+    if (!areaCusto) {
+        mensagem("Informe a Área de custo.", true);
+        $("areaCusto").focus();
         return;
     }
 
@@ -408,58 +401,49 @@ async function enviarSolicitacao(e) {
         const d = CONFIG.camposDestino;
         const payload = {
             "__metadata": { "type": entityType },
-            [d.quantidade]: String(quantidade)
+            [d.titulo]: String(produtoSelecionado.codigo),
+            [d.solicitanteId]: Number(usuarioSelecionado.id),
+            [d.itemLookupId]: Number(produtoSelecionado.id),
+            [d.codigoMaterial]: String(produtoSelecionado.codigo),
+            [d.quantidade]: String(quantidade),
+            [d.areaCusto]: String(areaCusto),
+            [d.descricao]: String(produtoSelecionado.descricao)
         };
 
-        if (d.titulo && produtoSelecionado.codigo) {
-            payload[d.titulo] = String(produtoSelecionado.codigo);
-        }
-
-        if (d.codigoMaterial && produtoSelecionado.codigo) {
-            payload[d.codigoMaterial] = String(produtoSelecionado.codigo);
-        }
-
-        if (d.descricao && produtoSelecionado.descricao) {
-            payload[d.descricao] = String(produtoSelecionado.descricao);
-        }
-
-        if (d.itemLookupId && produtoSelecionado.id) {
-            payload[d.itemLookupId] = Number(produtoSelecionado.id);
-        }
-
-        if (d.aprovisionadorId && produtoSelecionado.aprovisionadorId) {
+        if (produtoSelecionado.aprovisionadorId) {
             payload[d.aprovisionadorId] = Number(produtoSelecionado.aprovisionadorId);
         }
 
-        if (d.solicitanteId && usuarioSelecionado.id) {
-            payload[d.solicitanteId] = Number(usuarioSelecionado.id);
-        }
-
-        if (d.areaCusto && areaCusto) {
-            payload[d.areaCusto] = String(areaCusto);
-        }
+        console.log("Payload SharePoint:", payload);
 
         const url = CONFIG.site +
             "/_api/web/lists(guid'" + CONFIG.destino + "')/items";
 
-        try {
-            await enviarPayload(url, digest, payload);
-            limparFormulario();
-            mensagem("Solicitação registrada com sucesso no SharePoint!");
-        } catch (erroEnvio) {
-            if (d.descricao && Object.prototype.hasOwnProperty.call(payload, d.descricao)) {
-                const payloadSemDescricao = { ...payload };
-                delete payloadSemDescricao[d.descricao];
-                await enviarPayload(url, digest, payloadSemDescricao);
-                limparFormulario();
-                mensagem(
-                    "Solicitação registrada, mas o campo '" + d.descricao +
-                    "' foi omitido por incompatibilidade de tipo/nome."
-                );
-            } else {
-                throw erroEnvio;
-            }
+        const resposta = await fetch(url, {
+            method: "POST",
+            credentials: "same-origin",
+            headers: {
+                "Accept": "application/json;odata=verbose",
+                "Content-Type": "application/json;odata=verbose",
+                "X-RequestDigest": digest
+            },
+            body: JSON.stringify(payload)
+        });
+
+        if (!resposta.ok) {
+            let detalhe = "";
+            try {
+                const corpo = await resposta.json();
+                detalhe = corpo.error?.message?.value || corpo.error?.message || "";
+            } catch (err) {}
+
+            throw new Error(
+                "HTTP " + resposta.status + (detalhe ? ": " + detalhe : "")
+            );
         }
+
+        limparFormulario();
+        mensagem("Solicitação registrada com sucesso no SharePoint!");
 
     } catch (erro) {
         mensagem("Erro ao enviar solicitação: " + erro.message, true);
@@ -487,6 +471,10 @@ function limparFormulario() {
     $("statusProduto").textContent = "Pesquise e selecione um item do catálogo.";
     $("statusUsuario").textContent = "Pesquise por nome ou e-mail do usuário.";
 }
+
+/* ======================================
+   INICIALIZAÇÃO
+====================================== */
 
 function iniciar() {
     if (!$("formCompras")) {
