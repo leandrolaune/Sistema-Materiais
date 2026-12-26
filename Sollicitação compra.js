@@ -14,13 +14,14 @@ const CONFIG = {
     },
 
     camposDestino: {
-        codigoMaterial: "C_x00f3_digodoCat_x00e1_logo",
-        itemLookupId: "item0Id",
-        aprovisionadorId: "AprovisionadorId",
+        titulo: "Title",
         solicitanteId: "SolicitanteId",
-        quantidade: "Quantidade0",
-        // Preencha apenas se houver coluna de área de custo confirmada na lista de destino
-        areaCusto: ""
+        itemLookupId: "",
+        areaCusto: "Area_x0020_de_x0020_Custo",
+        descricao: "Descri_x00e7__x00e3_o",
+        codigoMaterial: "C_x00f3_digodoCat_x00e1_logo",
+        aprovisionadorId: "AprovisionadorId",
+        quantidade: "Quantidade0"
     }
 };
 
@@ -144,10 +145,6 @@ function mostrarOpcoes(id, opcoes) {
     lista.style.display = "block";
 }
 
-/* ======================================
-   PESQUISA DE PRODUTOS
-====================================== */
-
 async function consultarProdutos(termo) {
     const c = CONFIG.campos;
 
@@ -243,10 +240,6 @@ function selecionarProduto(produto) {
     $("statusProduto").textContent = "Material selecionado com sucesso.";
     mensagem("");
 }
-
-/* ======================================
-   PESQUISA DE USUÁRIOS (NOME OU E-MAIL)
-====================================== */
 
 async function consultarUsuarios(termo) {
     const termoNorm = normalizar(termo);
@@ -351,10 +344,6 @@ function selecionarUsuario(usuario) {
     mensagem("");
 }
 
-/* ======================================
-   ENVIO PARA A LISTA DO SHAREPOINT
-====================================== */
-
 async function enviarSolicitacao(e) {
     e.preventDefault();
 
@@ -394,27 +383,35 @@ async function enviarSolicitacao(e) {
         const d = CONFIG.camposDestino;
         const payload = {
             "__metadata": { "type": entityType },
-            [d.quantidade]: quantidade
+            [d.quantidade]: String(quantidade)
         };
 
+        if (d.titulo && produtoSelecionado.codigo) {
+            payload[d.titulo] = String(produtoSelecionado.codigo);
+        }
+
         if (d.codigoMaterial && produtoSelecionado.codigo) {
-            payload[d.codigoMaterial] = produtoSelecionado.codigo;
+            payload[d.codigoMaterial] = String(produtoSelecionado.codigo);
+        }
+
+        if (d.descricao && produtoSelecionado.descricao) {
+            payload[d.descricao] = String(produtoSelecionado.descricao);
         }
 
         if (d.itemLookupId && produtoSelecionado.id) {
-            payload[d.itemLookupId] = produtoSelecionado.id;
+            payload[d.itemLookupId] = Number(produtoSelecionado.id);
         }
 
         if (d.aprovisionadorId && produtoSelecionado.aprovisionadorId) {
-            payload[d.aprovisionadorId] = produtoSelecionado.aprovisionadorId;
+            payload[d.aprovisionadorId] = Number(produtoSelecionado.aprovisionadorId);
         }
 
         if (d.solicitanteId && usuarioSelecionado.id) {
-            payload[d.solicitanteId] = usuarioSelecionado.id;
+            payload[d.solicitanteId] = Number(usuarioSelecionado.id);
         }
 
         if (d.areaCusto && areaCusto) {
-            payload[d.areaCusto] = areaCusto;
+            payload[d.areaCusto] = String(areaCusto);
         }
 
         const url = CONFIG.site +
@@ -472,10 +469,6 @@ function limparFormulario() {
     $("statusProduto").textContent = "Pesquise e selecione um item do catálogo.";
     $("statusUsuario").textContent = "Pesquise por nome ou e-mail do usuário.";
 }
-
-/* ======================================
-   INICIALIZAÇÃO
-====================================== */
 
 function iniciar() {
     if (!$("formCompras")) {
