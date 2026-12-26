@@ -18,7 +18,8 @@ const CONFIG = {
         solicitanteId: "SolicitanteId",
         itemLookupId: "",
         areaCusto: "Area_x0020_de_x0020_Custo",
-        descricao: "Descri_x00e7__x00e3_o",
+        // Alinhado ao Field=Pre%5Fx00e7%5Fo da tela de edição exibida
+        descricao: "Pre_x00e7_o",
         codigoMaterial: "C_x00f3_digodoCat_x00e1_logo",
         aprovisionadorId: "AprovisionadorId",
         quantidade: "Quantidade0"
@@ -344,6 +345,31 @@ function selecionarUsuario(usuario) {
     mensagem("");
 }
 
+async function enviarPayload(url, digest, payload) {
+    const resposta = await fetch(url, {
+        method: "POST",
+        credentials: "same-origin",
+        headers: {
+            "Accept": "application/json;odata=verbose",
+            "Content-Type": "application/json;odata=verbose",
+            "X-RequestDigest": digest
+        },
+        body: JSON.stringify(payload)
+    });
+
+    if (!resposta.ok) {
+        let detalhe = "";
+        try {
+            const corpo = await resposta.json();
+            detalhe = corpo.error?.message?.value || corpo.error?.message || "";
+        } catch (err) {}
+
+        throw new Error(
+            "HTTP " + resposta.status + (detalhe ? ": " + detalhe : "")
+        );
+    }
+}
+
 async function enviarSolicitacao(e) {
     e.preventDefault();
 
@@ -417,31 +443,24 @@ async function enviarSolicitacao(e) {
         const url = CONFIG.site +
             "/_api/web/lists(guid'" + CONFIG.destino + "')/items";
 
-        const resposta = await fetch(url, {
-            method: "POST",
-            credentials: "same-origin",
-            headers: {
-                "Accept": "application/json;odata=verbose",
-                "Content-Type": "application/json;odata=verbose",
-                "X-RequestDigest": digest
-            },
-            body: JSON.stringify(payload)
-        });
-
-        if (!resposta.ok) {
-            let detalhe = "";
-            try {
-                const corpo = await resposta.json();
-                detalhe = corpo.error?.message?.value || corpo.error?.message || "";
-            } catch (err) {}
-
-            throw new Error(
-                "HTTP " + resposta.status + (detalhe ? ": " + detalhe : "")
-            );
+        try {
+            await enviarPayload(url, digest, payload);
+            limparFormulario();
+            mensagem("Solicitação registrada com sucesso no SharePoint!");
+        } catch (erroEnvio) {
+            if (d.descricao && Object.prototype.hasOwnProperty.call(payload, d.descricao)) {
+                const payloadSemDescricao = { ...payload };
+                delete payloadSemDescricao[d.descricao];
+                await enviarPayload(url, digest, payloadSemDescricao);
+                limparFormulario();
+                mensagem(
+                    "Solicitação registrada, mas o campo '" + d.descricao +
+                    "' foi omitido por incompatibilidade de tipo/nome."
+                );
+            } else {
+                throw erroEnvio;
+            }
         }
-
-        limparFormulario();
-        mensagem("Solicitação registrada com sucesso no SharePoint!");
 
     } catch (erro) {
         mensagem("Erro ao enviar solicitação: " + erro.message, true);
