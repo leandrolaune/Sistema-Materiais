@@ -2,33 +2,18 @@
 :root {
   --verde: #007E7A;
   --verde-dark: #005a57;
-  --verde-soft: #f0fdfa;
-  --verde-border: #99f6e4;
   --amarelo: #ECB11F;
-  --borda: #e2e8f0;
   --texto: #0f172a;
-  --texto-sec: #475569;
-  --texto-muted: #64748b;
-  --fundo-card: #ffffff;
-  --fundo-suave: #f8fafc;
 }
 
-#homeApp {
+#homeTeste {
   font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
-  color: var(--texto);
-  max-width: 1120px;
-  width: 100%;
+  max-width: 1040px;
   margin: 28px auto;
   padding: 0 16px;
-  line-height: 1.5;
 }
 
-#homeApp * {
-  box-sizing: border-box;
-}
-
-/* Hero Banner */
-#homeApp .hero {
+#homeTeste .hero {
   background: linear-gradient(135deg, var(--verde) 0%, var(--verde-dark) 100%);
   color: #ffffff;
   padding: 36px 40px;
@@ -39,367 +24,56 @@
   justify-content: space-between;
   align-items: center;
   gap: 24px;
-  margin-bottom: 26px;
 }
 
-#homeApp .hero-tag {
-  display: inline-block;
-  background: rgba(255, 255, 255, 0.14);
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  color: #ffffff;
-  padding: 4px 12px;
-  border-radius: 999px;
-  font-size: 12px;
-  font-weight: 600;
-  margin-bottom: 12px;
-}
-
-#homeApp .hero h1 {
+#homeTeste h1 {
   margin: 0;
-  font-size: 28px;
+  font-size: 26px;
   font-weight: 700;
-  letter-spacing: -0.02em;
-  line-height: 1.25;
 }
 
-#homeApp .hero p {
+#homeTeste p {
   margin: 8px 0 0;
-  font-size: 14.5px;
+  font-size: 14px;
   opacity: 0.92;
-  max-width: 600px;
 }
 
-#homeApp .btn-cta {
+#homeTeste .btn-navegar {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
   background: var(--amarelo);
-  color: #0f172a;
+  color: var(--texto);
   text-decoration: none;
-  padding: 13px 24px;
+  padding: 13px 22px;
   border-radius: 10px;
   font-size: 14px;
   font-weight: 700;
   white-space: nowrap;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.14);
-  transition: transform 0.12s, filter 0.15s;
 }
 
-#homeApp .btn-cta:hover {
+#homeTeste .btn-navegar:hover {
   filter: brightness(0.95);
-  transform: translateY(-1px);
 }
 
-/* KPIs */
-#homeApp .kpi-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 20px;
-  margin-bottom: 26px;
-}
-
-#homeApp .kpi-card {
-  background: var(--fundo-card);
-  border: 1px solid var(--borda);
-  border-radius: 14px;
-  padding: 20px 24px;
-  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.04);
-  display: flex;
-  align-items: center;
-  gap: 16px;
-}
-
-#homeApp .kpi-icone {
-  width: 46px;
-  height: 46px;
-  border-radius: 12px;
-  background: var(--verde-soft);
-  border: 1px solid var(--verde-border);
-  color: var(--verde-dark);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-
-#homeApp .kpi-label {
-  font-size: 12.5px;
-  color: var(--texto-muted);
-  font-weight: 600;
-  display: block;
-}
-
-#homeApp .kpi-valor {
-  font-size: 24px;
-  font-weight: 700;
-  color: var(--texto);
-  line-height: 1.2;
-}
-
-/* Seções */
-#homeApp .secao-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 14px;
-}
-
-#homeApp .secao-titulo {
-  margin: 0;
-  font-size: 16px;
-  font-weight: 700;
-  color: var(--verde-dark);
-}
-
-#homeApp .link-discreto {
-  color: var(--verde);
-  text-decoration: none;
-  font-size: 13px;
-  font-weight: 600;
-}
-
-#homeApp .link-discreto:hover {
-  text-decoration: underline;
-}
-
-/* Cards de Acesso Rápido */
-#homeApp .acoes-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 20px;
-  margin-bottom: 28px;
-}
-
-#homeApp .acao-card {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  background: var(--fundo-card);
-  border: 1px solid var(--borda);
-  border-top: 3px solid var(--verde);
-  border-radius: 14px;
-  padding: 22px 24px;
-  text-decoration: none;
-  color: var(--texto);
-  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.04);
-  transition: transform 0.14s, box-shadow 0.15s, border-color 0.15s;
-}
-
-#homeApp .acao-card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 12px 24px rgba(15, 23, 42, 0.08);
-  border-color: var(--verde-border);
-  border-top-color: var(--amarelo);
-}
-
-#homeApp .acao-card h3 {
-  margin: 0 0 6px;
-  font-size: 15.5px;
-  font-weight: 700;
-  color: var(--texto);
-}
-
-#homeApp .acao-card p {
-  margin: 0 0 16px;
-  font-size: 13px;
-  color: var(--texto-sec);
-}
-
-#homeApp .acao-seta {
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--verde-dark);
-}
-
-/* Tabela de Recentes */
-#homeApp .painel-recentes {
-  background: var(--fundo-card);
-  border: 1px solid var(--borda);
-  border-radius: 16px;
-  padding: 24px 28px;
-  box-shadow: 0 8px 22px rgba(15, 23, 42, 0.04);
-}
-
-#homeApp .tabela-wrap {
-  overflow-x: auto;
-}
-
-#homeApp table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 13.5px;
-}
-
-#homeApp th {
-  text-align: left;
-  padding: 11px 14px;
-  color: var(--texto-muted);
-  font-size: 12px;
-  font-weight: 600;
-  background: var(--fundo-suave);
-  border-bottom: 1px solid var(--borda);
-}
-
-#homeApp td {
-  padding: 13px 14px;
-  border-bottom: 1px solid #f1f5f9;
-  color: var(--texto);
-}
-
-#homeApp tbody tr:last-child td {
-  border-bottom: 0;
-}
-
-#homeApp .badge-qtd {
-  display: inline-block;
-  background: var(--verde-soft);
-  color: var(--verde-dark);
-  border: 1px solid var(--verde-border);
-  border-radius: 999px;
-  padding: 2px 10px;
-  font-size: 12px;
-  font-weight: 600;
-}
-
-#homeApp .estado-vazio {
-  text-align: center;
-  color: var(--texto-muted);
-  padding: 24px;
-  font-size: 13.5px;
-}
-
-#homeApp .rodape-home {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-top: 18px;
-  padding: 0 4px;
-  font-size: 12px;
-  color: var(--texto-muted);
-}
-
-@media (max-width: 860px) {
-  #homeApp .hero {
+@media (max-width: 780px) {
+  #homeTeste .hero {
     flex-direction: column;
     align-items: flex-start;
-    padding: 28px 24px;
-  }
-  #homeApp .kpi-grid,
-  #homeApp .acoes-grid {
-    grid-template-columns: 1fr;
-  }
-  #homeApp .painel-recentes {
-    padding: 18px;
   }
 }
 </style>
 
-<div id="homeApp">
+<div id="homeTeste">
   <header class="hero">
     <div>
-      <span class="hero-tag">Materiais Ferroviários · VPEFC</span>
-      <h1 id="saudacaoHome">Portal de Solicitação de Compras</h1>
-      <p>Centralize pedidos de materiais do catálogo, acompanhe registros recentes e consulte aprovisionadores com agilidade.</p>
+      <h1>Portal de Solicitação de Compras</h1>
+      <p>Teste isolado de navegação para o formulário de materiais.</p>
     </div>
-    <a id="ctaNovaSolicitacao" class="btn-cta" href="#">
-      + Nova solicitação
+    <a
+      class="btn-navegar"
+      href="https://globalvale.sharepoint.com/sites/MateriaisFerroviriosVPEFC/SitePages/Prot%C3%B3tipoP%C3%A1gina.aspx"
+    >
+      Ir para solicitações
     </a>
   </header>
-
-  <section class="kpi-grid" aria-label="Indicadores do portal">
-    <div class="kpi-card">
-      <div class="kpi-icone" aria-hidden="true">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
-      </div>
-      <div>
-        <span class="kpi-label">Total de solicitações</span>
-        <span id="kpiTotalSolicitacoes" class="kpi-valor">—</span>
-      </div>
-    </div>
-
-    <div class="kpi-card">
-      <div class="kpi-icone" aria-hidden="true">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-      </div>
-      <div>
-        <span class="kpi-label">Últimos 7 dias</span>
-        <span id="kpiUltimos7Dias" class="kpi-valor">—</span>
-      </div>
-    </div>
-
-    <div class="kpi-card">
-      <div class="kpi-icone" aria-hidden="true">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
-      </div>
-      <div>
-        <span class="kpi-label">Materiais no catálogo</span>
-        <span id="kpiTotalCatalogo" class="kpi-valor">—</span>
-      </div>
-    </div>
-  </section>
-
-  <section aria-label="Acesso rápido">
-    <div class="secao-header">
-      <h2 class="secao-titulo">Acesso rápido</h2>
-    </div>
-
-    <div class="acoes-grid">
-      <a id="cardNovaSolicitacao" class="acao-card" href="#">
-        <div>
-          <h3>Solicitar material</h3>
-          <p>Preencha o formulário com busca de solicitante e itens do catálogo oficial.</p>
-        </div>
-        <span class="acao-seta">Abrir formulário →</span>
-      </a>
-
-      <a id="cardListaSolicitacoes" class="acao-card" href="#">
-        <div>
-          <h3>Acompanhar solicitações</h3>
-          <p>Consulte todos os registros enviados na lista de solicitações de compras.</p>
-        </div>
-        <span class="acao-seta">Ver lista completa →</span>
-      </a>
-
-      <a id="cardCatalogo" class="acao-card" href="#">
-        <div>
-          <h3>Catálogo de materiais</h3>
-          <p>Navegue pelos códigos, descrições e aprovisionadores cadastrados.</p>
-        </div>
-        <span class="acao-seta">Explorar catálogo →</span>
-      </a>
-    </div>
-  </section>
-
-  <section class="painel-recentes" aria-label="Solicitações recentes">
-    <div class="secao-header">
-      <h2 class="secao-titulo">Solicitações recentes</h2>
-      <a id="linkVerTodas" class="link-discreto" href="#">Ver todas</a>
-    </div>
-
-    <div class="tabela-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>Código</th>
-            <th>Descrição do material</th>
-            <th>Solicitante</th>
-            <th>Quantidade</th>
-            <th>Data</th>
-          </tr>
-        </thead>
-        <tbody id="tabelaRecentes">
-          <tr>
-            <td colspan="5" class="estado-vazio">Carregando solicitações recentes...</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-  </section>
-
-  <footer class="rodape-home">
-    <span id="statusHome">Conectando ao SharePoint...</span>
-    <span id="dataAtualHome"></span>
-  </footer>
 </div>
-
-<script src="https://globalvale.sharepoint.com/sites/MateriaisFerroviriosVPEFC/SiteAssets/home-compras.js?v=1"></script>
