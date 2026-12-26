@@ -17,12 +17,11 @@ const CONFIG = {
         titulo: "Title",
         solicitanteId: "SolicitanteId",
         itemLookupId: "",
-        areaCusto: "Area_x0020_de_x0020_Custo",
-        // Alinhado ao Field=Pre%5Fx00e7%5Fo da tela de edição exibida
-        descricao: "Pre_x00e7_o",
         codigoMaterial: "C_x00f3_digodoCat_x00e1_logo",
         aprovisionadorId: "AprovisionadorId",
-        quantidade: "Quantidade0"
+        quantidade: "Quantidade0",
+        areaCusto: "quantidade",
+        descricao: "Pre_x00e7_o"
     }
 };
 
