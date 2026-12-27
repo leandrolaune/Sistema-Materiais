@@ -5,41 +5,32 @@ const CONFIG = {
     urls: {
         solicitacoes: "https://globalvale.sharepoint.com/sites/MateriaisFerroviriosVPEFC/SitePages/Prot%C3%B3tipoP%C3%A1gina.aspx",
         catalogo: "https://globalvale.sharepoint.com/sites/MateriaisFerroviriosVPEFC/SitePages/Prot%C3%B3tipo--P%C3%A1gina-Cat%C3%A1logo.aspx?source=https%3A%2F%2Fglobalvale.sharepoint.com%2Fsites%2FMateriaisFerroviriosVPEFC%2FSitePages%2FForms%2FByAuthor.aspx",
-        monitoramento: "https://globalvale.sharepoint.com/sites/MateriaisFerroviriosVPEFC/SitePages/Prot%C3%B3tipo---Monitoramento-de-Compras.aspx?source=https%3A%2F%2Fglobalvale.sharepoint.com%2Fsites%2FMateriaisFerroviriosVPEFC%2FSitePages%2FForms%2FByAuthor.aspx"
+        monitoramento: "https://globalvale.sharepoint.com/sites/MateriaisFerroviriosVPEFC/SitePages/Prot%C3%B3tipo---Monitoramento-de-Compras.aspx?source=https%3A%2F%2Fglobalvale.sharepoint.com%2Fsites%2FMateriaisFerroviriosVPEFC%2FSitePages%2FForms%2FByAuthor.aspx",
+        // Preencha quando criar a página de Dashboards:
+        dashboards: ""
     },
     imagens: {
+        banner: "https://globalvale.sharepoint.com/sites/MateriaisFerroviriosVPEFC/SiteAssets/banner-portal-vale.jpeg",
         solicitacoes: "https://globalvale.sharepoint.com/sites/MateriaisFerroviriosVPEFC/SiteAssets/915e89d8bccd.jpeg",
         catalogo: "https://globalvale.sharepoint.com/sites/MateriaisFerroviriosVPEFC/SiteAssets/801801598804301006.jpeg",
-        monitoramento: "https://globalvale.sharepoint.com/sites/MateriaisFerroviriosVPEFC/SiteAssets/d575d5e8-a4c9-5750-8cec-90b745804cf5.jpeg"
+        monitoramento: "https://globalvale.sharepoint.com/sites/MateriaisFerroviriosVPEFC/SiteAssets/d575d5e8-a4c9-5750-8cec-90b745804cf5.jpeg",
+        dashboards: "https://globalvale.sharepoint.com/sites/MateriaisFerroviriosVPEFC/SiteAssets/dashboards-cma-vale.jpeg"
     }
 };
 
 const $ = id => document.getElementById(id);
 
-function aplicarImagem(imgId, midiaId, url) {
+function sincronizarImagem(imgId, url) {
     const img = $(imgId);
-    const midia = $(midiaId);
-    if (!img || !midia) return;
-
+    if (!img) return;
     const limpa = String(url || "").trim();
-    if (!limpa) {
-        midia.classList.add("sem-imagem");
-        img.removeAttribute("src");
-        return;
+    if (!limpa) return;
+    if (img.getAttribute("src") !== limpa) {
+        img.src = limpa;
     }
-
-    img.addEventListener("load", () => {
-        midia.classList.remove("sem-imagem");
-    }, { once: true });
-
-    img.addEventListener("error", () => {
-        midia.classList.add("sem-imagem");
-    }, { once: true });
-
-    img.src = limpa;
 }
 
-function configurarCard(cardId, badgeId, url, nomeModulo) {
+function configurarCard(cardId, badgeId, url, nomeModulo, estadoArraste) {
     const card = $(cardId);
     const badge = $(badgeId);
     const aviso = $("avisoNavegacao");
@@ -52,6 +43,7 @@ function configurarCard(cardId, badgeId, url, nomeModulo) {
         card.setAttribute("aria-disabled", "true");
         card.addEventListener("click", evento => {
             evento.preventDefault();
+            if (estadoArraste.moveu) return;
             if (aviso) {
                 aviso.textContent = "A página de " + nomeModulo + " ainda não foi vinculada em CONFIG.urls.";
             }
@@ -67,22 +59,93 @@ function configurarCard(cardId, badgeId, url, nomeModulo) {
     }
 
     card.addEventListener("click", evento => {
+        if (estadoArraste.moveu) {
+            evento.preventDefault();
+            return;
+        }
         if (evento.metaKey || evento.ctrlKey || evento.shiftKey || evento.altKey) return;
         evento.preventDefault();
         window.location.assign(destino);
     });
 }
 
+function configurarCarrossel() {
+    const trilho = $("gradeModulos");
+    const btnEsq = $("btnScrollEsq");
+    const btnDir = $("btnScrollDir");
+    const estadoArraste = { ativo: false, inicioX: 0, scrollInicial: 0, moveu: false };
+
+    if (!trilho) return estadoArraste;
+
+    const atualizarBotoes = () => {
+        if (!btnEsq || !btnDir) return;
+        const maxScroll = Math.max(0, trilho.scrollWidth - trilho.clientWidth - 2);
+        btnEsq.disabled = trilho.scrollLeft <= 2;
+        btnDir.disabled = trilho.scrollLeft >= maxScroll;
+    };
+
+    const passoScroll = () => {
+        const card = trilho.querySelector(".modulo-card");
+        return card ? card.getBoundingClientRect().width + 22 : 360;
+    };
+
+    if (btnEsq) {
+        btnEsq.addEventListener("click", () => {
+            trilho.scrollBy({ left: -passoScroll(), behavior: "smooth" });
+        });
+    }
+
+    if (btnDir) {
+        btnDir.addEventListener("click", () => {
+            trilho.scrollBy({ left: passoScroll(), behavior: "smooth" });
+        });
+    }
+
+    trilho.addEventListener("mousedown", evento => {
+        estadoArraste.ativo = true;
+        estadoArraste.moveu = false;
+        estadoArraste.inicioX = evento.pageX - trilho.offsetLeft;
+        estadoArraste.scrollInicial = trilho.scrollLeft;
+    });
+
+    window.addEventListener("mouseup", () => {
+        estadoArraste.ativo = false;
+        setTimeout(() => { estadoArraste.moveu = false; }, 0);
+    });
+
+    trilho.addEventListener("mousemove", evento => {
+        if (!estadoArraste.ativo) return;
+        const x = evento.pageX - trilho.offsetLeft;
+        const delta = x - estadoArraste.inicioX;
+        if (Math.abs(delta) > 6) {
+            estadoArraste.moveu = true;
+            evento.preventDefault();
+            trilho.scrollLeft = estadoArraste.scrollInicial - delta;
+        }
+    });
+
+    trilho.addEventListener("scroll", atualizarBotoes, { passive: true });
+    window.addEventListener("resize", atualizarBotoes);
+    atualizarBotoes();
+
+    return estadoArraste;
+}
+
 function iniciar() {
     if (!$("portalHomeVale")) return;
 
-    aplicarImagem("imgSolicitacoes", "midiaSolicitacoes", CONFIG.imagens.solicitacoes);
-    aplicarImagem("imgCatalogo", "midiaCatalogo", CONFIG.imagens.catalogo);
-    aplicarImagem("imgMonitoramento", "midiaMonitoramento", CONFIG.imagens.monitoramento);
+    sincronizarImagem("bannerTopo", CONFIG.imagens.banner);
+    sincronizarImagem("imgSolicitacoes", CONFIG.imagens.solicitacoes);
+    sincronizarImagem("imgCatalogo", CONFIG.imagens.catalogo);
+    sincronizarImagem("imgMonitoramento", CONFIG.imagens.monitoramento);
+    sincronizarImagem("imgDashboards", CONFIG.imagens.dashboards);
 
-    configurarCard("cardSolicitacoes", null, CONFIG.urls.solicitacoes, "Solicitações");
-    configurarCard("cardCatalogo", "badgeCatalogo", CONFIG.urls.catalogo, "Catálogo");
-    configurarCard("cardMonitoramento", "badgeMonitoramento", CONFIG.urls.monitoramento, "Monitoramento de compras");
+    const estadoArraste = configurarCarrossel();
+
+    configurarCard("cardSolicitacoes", null, CONFIG.urls.solicitacoes, "Solicitações", estadoArraste);
+    configurarCard("cardCatalogo", "badgeCatalogo", CONFIG.urls.catalogo, "Catálogo", estadoArraste);
+    configurarCard("cardMonitoramento", "badgeMonitoramento", CONFIG.urls.monitoramento, "Monitoramento de compras", estadoArraste);
+    configurarCard("cardDashboards", "badgeDashboards", CONFIG.urls.dashboards, "Dashboards", estadoArraste);
 }
 
 if (document.readyState === "loading") {
