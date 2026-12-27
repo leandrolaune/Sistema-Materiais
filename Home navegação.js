@@ -2,153 +2,87 @@
 "use strict";
 
 const CONFIG = {
-    site: "https://globalvale.sharepoint.com/sites/MateriaisFerroviriosVPEFC",
-    catalogo: "849DD99A-3093-47B3-AC21-4B218EED62AA",
-    destino: "444F587E-3463-4611-9065-2F5B8DDB0916",
-    urlSolicitacao: "https://globalvale.sharepoint.com/sites/MateriaisFerroviriosVPEFC/SitePages/Prot%C3%B3tipoP%C3%A1gina.aspx",
-    camposDestino: {
-        codigo: "C_x00f3_digodoCat_x00e1_logo",
-        descricao: "Pre_x00e7_o",
-        quantidade: "Quantidade0",
-        solicitante: "Solicitante"
+    urls: {
+        solicitacoes: "https://globalvale.sharepoint.com/sites/MateriaisFerroviriosVPEFC/SitePages/Prot%C3%B3tipoP%C3%A1gina.aspx",
+        catalogo: "https://globalvale.sharepoint.com/sites/MateriaisFerroviriosVPEFC/SitePages/Prot%C3%B3tipo--P%C3%A1gina-Cat%C3%A1logo.aspx?source=https%3A%2F%2Fglobalvale.sharepoint.com%2Fsites%2FMateriaisFerroviriosVPEFC%2FSitePages%2FForms%2FByAuthor.aspx",
+        monitoramento: "https://globalvale.sharepoint.com/sites/MateriaisFerroviriosVPEFC/SitePages/Prot%C3%B3tipo---Monitoramento-de-Compras.aspx?source=https%3A%2F%2Fglobalvale.sharepoint.com%2Fsites%2FMateriaisFerroviriosVPEFC%2FSitePages%2FForms%2FByAuthor.aspx"
+    },
+    imagens: {
+        solicitacoes: "https://globalvale.sharepoint.com/sites/MateriaisFerroviriosVPEFC/SiteAssets/915e89d8bccd.jpg",
+        catalogo: "https://globalvale.sharepoint.com/sites/MateriaisFerroviriosVPEFC/SiteAssets/801801598804301006.jpg",
+        monitoramento: "https://globalvale.sharepoint.com/sites/MateriaisFerroviriosVPEFC/SiteAssets/d575d5e8-a4c9-5750-8cec-90b745804cf5.jpg"
     }
 };
 
 const $ = id => document.getElementById(id);
 
-function formatarData(isoString) {
-    if (!isoString) return "—";
-    const data = new Date(isoString);
-    if (isNaN(data.getTime())) return "—";
-    return data.toLocaleDateString("pt-BR", {
-        day: "2-digit",
-        month: "2-digit",
-        year: "numeric"
-    });
-}
+function aplicarImagem(imgId, midiaId, url) {
+    const img = $(imgId);
+    const midia = $(midiaId);
+    if (!img || !midia) return;
 
-function obterSaudacao() {
-    const hora = new Date().getHours();
-    if (hora < 12) return "Bom dia";
-    if (hora < 18) return "Boa tarde";
-    return "Boa noite";
-}
-
-async function consultar(url) {
-    const resposta = await fetch(url, {
-        method: "GET",
-        credentials: "same-origin",
-        headers: { Accept: "application/json;odata=nometadata" }
-    });
-    if (!resposta.ok) throw new Error("HTTP " + resposta.status);
-    return resposta.json();
-}
-
-async function carregarUsuarioAtual() {
-    try {
-        const dados = await consultar(CONFIG.site + "/_api/web/currentuser?$select=Title");
-        const primeiroNome = (dados.Title || "").trim().split(/\s+/)[0];
-        if (primeiroNome) {
-            $("saudacaoHome").textContent = obterSaudacao() + ", " + primeiroNome;
-        }
-    } catch (e) {}
-}
-
-async function carregarIndicadores() {
-    const seteDiasAtras = new Date();
-    seteDiasAtras.setDate(seteDiasAtras.getDate() - 7);
-    const filtroData = "Created ge datetime'" + seteDiasAtras.toISOString() + "'";
-
-    const [resDest, resCat, res7] = await Promise.allSettled([
-        consultar(CONFIG.site + "/_api/web/lists(guid'" + CONFIG.destino + "')/ItemCount"),
-        consultar(CONFIG.site + "/_api/web/lists(guid'" + CONFIG.catalogo + "')/ItemCount"),
-        consultar(
-            CONFIG.site + "/_api/web/lists(guid'" + CONFIG.destino + "')/items?$select=Id&$filter=" +
-            encodeURIComponent(filtroData) + "&$top=500"
-        )
-    ]);
-
-    if (resDest.status === "fulfilled") $("kpiTotalSolicitacoes").textContent = String(resDest.value.value ?? 0);
-    if (resCat.status === "fulfilled") $("kpiTotalCatalogo").textContent = String(resCat.value.value ?? 0);
-    if (res7.status === "fulfilled") $("kpiUltimos7Dias").textContent = String((res7.value.value || []).length);
-}
-
-function criarCelula(texto) {
-    const td = document.createElement("td");
-    td.textContent = texto;
-    return td;
-}
-
-async function carregarRecentes() {
-    const corpo = $("tabelaRecentes");
-    const c = CONFIG.camposDestino;
-
-    const params = new URLSearchParams({
-        "$select": ["Id", "Title", "Created", c.codigo, c.descricao, c.quantidade, c.solicitante + "/Title"].join(","),
-        "$expand": c.solicitante,
-        "$orderby": "Created desc",
-        "$top": "5"
-    });
-
-    try {
-        const url = CONFIG.site + "/_api/web/lists(guid'" + CONFIG.destino + "')/items?" + params.toString();
-        const dados = await consultar(url);
-        const itens = dados.value || [];
-
-        corpo.replaceChildren();
-
-        if (!itens.length) {
-            const tr = document.createElement("tr");
-            const td = criarCelula("Nenhuma solicitação registrada ainda.");
-            td.colSpan = 5;
-            td.className = "estado-vazio";
-            tr.appendChild(td);
-            corpo.appendChild(tr);
-            return;
-        }
-
-        itens.forEach(item => {
-            const tr = document.createElement("tr");
-            tr.appendChild(criarCelula(item[c.codigo] || item.Title || "—"));
-            tr.appendChild(criarCelula(item[c.descricao] || "Sem descrição"));
-            tr.appendChild(criarCelula(item[c.solicitante]?.Title || "Não informado"));
-
-            const tdQtd = document.createElement("td");
-            const badge = document.createElement("span");
-            badge.className = "badge-qtd";
-            badge.textContent = item[c.quantidade] || "—";
-            tdQtd.appendChild(badge);
-            tr.appendChild(tdQtd);
-
-            tr.appendChild(criarCelula(formatarData(item.Created)));
-            corpo.appendChild(tr);
-        });
-
-        $("statusHome").textContent = "Dados atualizados do SharePoint.";
-    } catch (erro) {
-        corpo.replaceChildren();
-        const tr = document.createElement("tr");
-        const td = criarCelula("Não foi possível carregar os registros (" + erro.message + ").");
-        td.colSpan = 5;
-        td.className = "estado-vazio";
-        tr.appendChild(td);
-        corpo.appendChild(tr);
-        $("statusHome").textContent = "Erro ao sincronizar com a lista.";
+    const limpa = String(url || "").trim();
+    if (!limpa) {
+        midia.classList.add("sem-imagem");
+        img.removeAttribute("src");
+        return;
     }
+
+    img.addEventListener("load", () => {
+        midia.classList.remove("sem-imagem");
+    }, { once: true });
+
+    img.addEventListener("error", () => {
+        midia.classList.add("sem-imagem");
+    }, { once: true });
+
+    img.src = limpa;
+}
+
+function configurarCard(cardId, badgeId, url, nomeModulo) {
+    const card = $(cardId);
+    const badge = $(badgeId);
+    const aviso = $("avisoNavegacao");
+    const destino = String(url || "").trim();
+
+    if (!card) return;
+
+    if (!destino) {
+        card.href = "#";
+        card.setAttribute("aria-disabled", "true");
+        card.addEventListener("click", evento => {
+            evento.preventDefault();
+            if (aviso) {
+                aviso.textContent = "A página de " + nomeModulo + " ainda não foi vinculada em CONFIG.urls.";
+            }
+        });
+        return;
+    }
+
+    card.href = destino;
+    card.removeAttribute("aria-disabled");
+    if (badge) {
+        badge.textContent = "Ativo";
+        badge.classList.remove("pendente");
+    }
+
+    card.addEventListener("click", evento => {
+        if (evento.metaKey || evento.ctrlKey || evento.shiftKey || evento.altKey) return;
+        evento.preventDefault();
+        window.location.assign(destino);
+    });
 }
 
 function iniciar() {
-    if (!$("homeApp")) return;
-    $("ctaNovaSolicitacao").href = CONFIG.urlSolicitacao;
-    $("dataAtualHome").textContent = new Date().toLocaleDateString("pt-BR", {
-        weekday: "long",
-        day: "2-digit",
-        month: "long",
-        year: "numeric"
-    });
-    carregarUsuarioAtual();
-    carregarIndicadores();
-    carregarRecentes();
+    if (!$("portalHomeVale")) return;
+
+    aplicarImagem("imgSolicitacoes", "midiaSolicitacoes", CONFIG.imagens.solicitacoes);
+    aplicarImagem("imgCatalogo", "midiaCatalogo", CONFIG.imagens.catalogo);
+    aplicarImagem("imgMonitoramento", "midiaMonitoramento", CONFIG.imagens.monitoramento);
+
+    configurarCard("cardSolicitacoes", null, CONFIG.urls.solicitacoes, "Solicitações");
+    configurarCard("cardCatalogo", "badgeCatalogo", CONFIG.urls.catalogo, "Catálogo");
+    configurarCard("cardMonitoramento", "badgeMonitoramento", CONFIG.urls.monitoramento, "Monitoramento de compras");
 }
 
 if (document.readyState === "loading") {
