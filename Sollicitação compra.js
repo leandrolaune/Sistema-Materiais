@@ -3,6 +3,7 @@
 
 const CONFIG = {
     site: "https://globalvale.sharepoint.com/sites/MateriaisFerroviriosVPEFC",
+    urlHome: "https://globalvale.sharepoint.com/sites/MateriaisFerroviriosVPEFC/SitePages/Prot%C3%B3tipo-Navega%C3%A7%C3%A3o.aspx?source=https%3A%2F%2Fglobalvale.sharepoint.com%2Fsites%2FMateriaisFerroviriosVPEFC%2FSitePages%2FForms%2FByAuthor.aspx",
 
     catalogo: "849DD99A-3093-47B3-AC21-4B218EED62AA",
     destino: "444F587E-3463-4611-9065-2F5B8DDB0916",
@@ -480,6 +481,15 @@ function iniciar() {
     if (!$("formCompras")) {
         console.error("Formulário de compras não encontrado.");
         return;
+    }
+
+    const btnHome = $("btnHome");
+    if (btnHome) {
+        btnHome.href = CONFIG.urlHome;
+        btnHome.addEventListener("click", evento => {
+            evento.preventDefault();
+            window.location.assign(CONFIG.urlHome);
+        });
     }
 
     $("produto").addEventListener("input", () => {
