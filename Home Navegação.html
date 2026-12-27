@@ -10,92 +10,131 @@
   --vale-border: #d9e2e2;
 }
 
+/* Remove folga superior e lateral do próprio contêiner */
 #portalHomeVale {
   font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
   color: var(--vale-text);
-  max-width: 1200px;
   width: 100%;
-  margin: 24px auto;
-  padding: 0 20px;
+  max-width: 100%;
+  margin: 0;
+  padding: 0;
   line-height: 1.5;
+  background: transparent;
 }
 
 #portalHomeVale * {
   box-sizing: border-box;
 }
 
-#portalHomeVale .cabecalho-institucional {
-  background: var(--vale-surface);
-  border: 1px solid var(--vale-border);
-  border-top: 4px solid var(--vale-teal);
-  border-radius: 12px;
-  padding: 28px 34px;
-  margin-bottom: 24px;
-  box-shadow: 0 4px 16px rgba(16, 42, 41, 0.05);
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-end;
-  gap: 24px;
-}
-
-#portalHomeVale .eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 11.5px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--vale-teal-dark);
-  margin-bottom: 8px;
-}
-
-#portalHomeVale .eyebrow::before {
-  content: "";
-  width: 8px;
-  height: 8px;
-  border-radius: 2px;
-  background: var(--vale-gold);
-}
-
-#portalHomeVale .cabecalho-institucional h1 {
+/* Banner completo de ponta a ponta colado no topo */
+#portalHomeVale .banner-topo {
+  width: 100%;
   margin: 0;
-  font-size: 26px;
-  font-weight: 600;
-  letter-spacing: -0.015em;
-  color: var(--vale-ink);
+  padding: 0;
+  background: #ffffff;
+  line-height: 0;
+  overflow: hidden;
 }
 
-#portalHomeVale .cabecalho-institucional p {
-  margin: 6px 0 0;
-  font-size: 14px;
-  color: var(--vale-muted);
-  max-width: 660px;
+#portalHomeVale .banner-topo img {
+  width: 100%;
+  height: auto;
+  display: block;
+  object-fit: cover;
 }
 
-#portalHomeVale .meta-unidade {
-  text-align: right;
+/* Área interna dos módulos */
+#portalHomeVale .area-conteudo {
+  max-width: 1280px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 20px 16px 12px;
+}
+
+/* Barra discreta de controle do carrossel */
+#portalHomeVale .barra-carrossel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+#portalHomeVale .barra-carrossel .dica-rolagem {
   font-size: 12px;
   color: var(--vale-muted);
-  white-space: nowrap;
-  padding-left: 18px;
-  border-left: 1px solid var(--vale-border);
 }
 
-#portalHomeVale .meta-unidade strong {
-  display: block;
-  font-size: 13px;
-  color: var(--vale-ink);
-  font-weight: 600;
+#portalHomeVale .controles-scroll {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
 }
 
+#portalHomeVale .btn-scroll {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid var(--vale-border);
+  background: var(--vale-surface);
+  color: var(--vale-teal-dark);
+  font-size: 18px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease, opacity 0.15s ease;
+}
+
+#portalHomeVale .btn-scroll:hover:not(:disabled) {
+  border-color: var(--vale-teal);
+  background: #e6f4f3;
+}
+
+#portalHomeVale .btn-scroll:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+/* Faixa horizontal: 3 cards visíveis + 4º card lateral */
 #portalHomeVale .grade-modulos {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  display: flex;
+  flex-wrap: nowrap;
   gap: 22px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  padding: 4px 2px 14px;
+  cursor: grab;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: #b7c8c7 transparent;
 }
 
+#portalHomeVale .grade-modulos:active {
+  cursor: grabbing;
+}
+
+#portalHomeVale .grade-modulos::-webkit-scrollbar {
+  height: 7px;
+}
+
+#portalHomeVale .grade-modulos::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+#portalHomeVale .grade-modulos::-webkit-scrollbar-thumb {
+  background: #b7c8c7;
+  border-radius: 999px;
+}
+
+/* Mantém exatamente o tamanho de 1/3 da área (3 cards inteiros na tela) */
 #portalHomeVale .modulo-card {
+  flex: 0 0 calc((100% - 44px) / 3);
+  min-width: 280px;
+  scroll-snap-align: start;
   display: flex;
   flex-direction: column;
   background: var(--vale-surface);
@@ -106,6 +145,7 @@
   color: inherit;
   box-shadow: 0 4px 14px rgba(16, 42, 41, 0.04);
   transition: transform 0.16s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+  user-select: none;
 }
 
 #portalHomeVale .modulo-card:hover {
@@ -119,11 +159,12 @@
   outline-offset: 2px;
 }
 
+/* Espaço de imagem em branco liso enquanto carrega (sem texto de placeholder) */
 #portalHomeVale .modulo-midia {
   position: relative;
   width: 100%;
   aspect-ratio: 16 / 9;
-  background: linear-gradient(145deg, #e9f1f0 0%, #dbe6e5 100%);
+  background: #ffffff;
   border-bottom: 1px solid var(--vale-border);
   overflow: hidden;
 }
@@ -133,26 +174,7 @@
   height: 100%;
   object-fit: cover;
   display: block;
-}
-
-#portalHomeVale .modulo-midia.sem-imagem::after {
-  content: attr(data-placeholder);
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 16px;
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--vale-teal-dark);
-  background: linear-gradient(135deg, rgba(0, 126, 122, 0.08) 0%, rgba(0, 90, 87, 0.03) 100%);
-}
-
-#portalHomeVale .modulo-midia.sem-imagem img {
-  opacity: 0;
+  pointer-events: none;
 }
 
 #portalHomeVale .modulo-corpo {
@@ -187,6 +209,12 @@
   white-space: nowrap;
 }
 
+#portalHomeVale .modulo-status.pendente {
+  background: #fef7e6;
+  color: #7c5800;
+  border: 1px solid #f3dc9b;
+}
+
 #portalHomeVale .modulo-corpo p {
   margin: 0 0 18px;
   font-size: 13.5px;
@@ -210,8 +238,8 @@
 }
 
 #portalHomeVale .rodape-portal {
-  margin-top: 20px;
-  padding: 12px 4px;
+  margin-top: 8px;
+  padding: 10px 4px 16px;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -221,100 +249,144 @@
 }
 
 #portalHomeVale .aviso-navegacao {
-  color: var(--vale-teal-dark);
+  color: #7c5800;
   font-weight: 600;
   min-height: 18px;
 }
 
 @media (max-width: 960px) {
-  #portalHomeVale .grade-modulos {
-    grid-template-columns: 1fr;
-  }
-  #portalHomeVale .cabecalho-institucional {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-  #portalHomeVale .meta-unidade {
-    text-align: left;
-    border-left: 0;
-    padding-left: 0;
+  #portalHomeVale .modulo-card {
+    flex: 0 0 85%;
+    min-width: 260px;
   }
 }
 </style>
 
 <div id="portalHomeVale">
-  <header class="cabecalho-institucional">
-    <div>
-      <span class="eyebrow">Gestão de Materiais Ferroviários</span>
-      <h1>Portal de Compras e Suprimentos</h1>
-      <p>Acesse os fluxos operacionais de solicitação, consulta de catálogo e acompanhamento de pedidos.</p>
-    </div>
-    <div class="meta-unidade">
-      <strong>Estrada de Ferro Carajás · VPEFC</strong>
-      <span>Ambiente SharePoint</span>
-    </div>
+  <header class="banner-topo">
+    <img
+      id="bannerTopo"
+      src="https://globalvale.sharepoint.com/sites/MateriaisFerroviriosVPEFC/SiteAssets/banner-portal-vale.jpeg"
+      alt="Portal de Compras e Suprimentos — Estrada de Ferro Carajás · Coordenação de Competitividade e Materiais"
+      loading="eager"
+      fetchpriority="high"
+      decoding="sync"
+    />
   </header>
 
-  <main class="grade-modulos" aria-label="Módulos do portal">
-    <a
-      id="cardSolicitacoes"
-      class="modulo-card"
-      href="https://globalvale.sharepoint.com/sites/MateriaisFerroviriosVPEFC/SitePages/Prot%C3%B3tipoP%C3%A1gina.aspx"
-    >
-      <div id="midiaSolicitacoes" class="modulo-midia sem-imagem" data-placeholder="Imagem · Solicitações (16:9)">
-        <img id="imgSolicitacoes" alt="Engenheira em oficina ferroviária consultando requisição de materiais" />
+  <div class="area-conteudo">
+    <div class="barra-carrossel">
+      <span class="dica-rolagem">Arraste ou use as setas para ver todos os módulos</span>
+      <div class="controles-scroll" aria-label="Navegar entre módulos">
+        <button id="btnScrollEsq" class="btn-scroll" type="button" aria-label="Ver módulos anteriores">‹</button>
+        <button id="btnScrollDir" class="btn-scroll" type="button" aria-label="Ver próximo módulo">›</button>
       </div>
-      <div class="modulo-corpo">
-        <div class="modulo-topo">
-          <h2>Solicitações</h2>
-          <span class="modulo-status">Ativo</span>
-        </div>
-        <p>Registre novas requisições de materiais vinculando solicitante, área de custo, item do catálogo e quantidade.</p>
-        <span class="modulo-acao">Acessar solicitações →</span>
-      </div>
-    </a>
+    </div>
 
-    <a
-      id="cardCatalogo"
-      class="modulo-card"
-      href="https://globalvale.sharepoint.com/sites/MateriaisFerroviriosVPEFC/SitePages/Prot%C3%B3tipo--P%C3%A1gina-Cat%C3%A1logo.aspx?source=https%3A%2F%2Fglobalvale.sharepoint.com%2Fsites%2FMateriaisFerroviriosVPEFC%2FSitePages%2FForms%2FByAuthor.aspx"
-    >
-      <div id="midiaCatalogo" class="modulo-midia sem-imagem" data-placeholder="Imagem · Catálogo (16:9)">
-        <img id="imgCatalogo" alt="Almoxarifado ferroviário com conferência de códigos e componentes de via" />
-      </div>
-      <div class="modulo-corpo">
-        <div class="modulo-topo">
-          <h2>Catálogo</h2>
-          <span id="badgeCatalogo" class="modulo-status">Ativo</span>
+    <main id="gradeModulos" class="grade-modulos" aria-label="Módulos do portal">
+      <a
+        id="cardSolicitacoes"
+        class="modulo-card"
+        href="https://globalvale.sharepoint.com/sites/MateriaisFerroviriosVPEFC/SitePages/Prot%C3%B3tipoP%C3%A1gina.aspx"
+      >
+        <div class="modulo-midia">
+          <img
+            id="imgSolicitacoes"
+            src="https://globalvale.sharepoint.com/sites/MateriaisFerroviriosVPEFC/SiteAssets/915e89d8bccd.jpeg"
+            alt="Engenheira em oficina ferroviária consultando requisição de materiais"
+            loading="eager"
+            decoding="sync"
+          />
         </div>
-        <p>Consulte códigos oficiais, descrições técnicas e aprovisionadores responsáveis antes de abrir uma solicitação.</p>
-        <span class="modulo-acao">Verificar catálogo →</span>
-      </div>
-    </a>
-
-    <a
-      id="cardMonitoramento"
-      class="modulo-card"
-      href="https://globalvale.sharepoint.com/sites/MateriaisFerroviriosVPEFC/SitePages/Prot%C3%B3tipo---Monitoramento-de-Compras.aspx?source=https%3A%2F%2Fglobalvale.sharepoint.com%2Fsites%2FMateriaisFerroviriosVPEFC%2FSitePages%2FForms%2FByAuthor.aspx"
-    >
-      <div id="midiaMonitoramento" class="modulo-midia sem-imagem" data-placeholder="Imagem · Monitoramento (16:9)">
-        <img id="imgMonitoramento" alt="Sala de controle ferroviário monitorando compras e rastreamento de suprimentos" />
-      </div>
-      <div class="modulo-corpo">
-        <div class="modulo-topo">
-          <h2>Monitoramento de compras</h2>
-          <span id="badgeMonitoramento" class="modulo-status">Ativo</span>
+        <div class="modulo-corpo">
+          <div class="modulo-topo">
+            <h2>Solicitações</h2>
+            <span class="modulo-status">Ativo</span>
+          </div>
+          <p>Registre novas requisições de materiais vinculando solicitante, área de custo, item do catálogo e quantidade.</p>
+          <span class="modulo-acao">Acessar solicitações →</span>
         </div>
-        <p>Acompanhe o andamento das solicitações enviadas, volumes registrados e status de atendimento.</p>
-        <span class="modulo-acao">Abrir monitoramento →</span>
-      </div>
-    </a>
-  </main>
+      </a>
 
-  <footer class="rodape-portal">
-    <span id="avisoNavegacao" class="aviso-navegacao" role="status"></span>
-    <span>Vale · Materiais Ferroviários VPEFC</span>
-  </footer>
+      <a
+        id="cardCatalogo"
+        class="modulo-card"
+        href="https://globalvale.sharepoint.com/sites/MateriaisFerroviriosVPEFC/SitePages/Prot%C3%B3tipo--P%C3%A1gina-Cat%C3%A1logo.aspx?source=https%3A%2F%2Fglobalvale.sharepoint.com%2Fsites%2FMateriaisFerroviriosVPEFC%2FSitePages%2FForms%2FByAuthor.aspx"
+      >
+        <div class="modulo-midia">
+          <img
+            id="imgCatalogo"
+            src="https://globalvale.sharepoint.com/sites/MateriaisFerroviriosVPEFC/SiteAssets/801801598804301006.jpeg"
+            alt="Almoxarifado ferroviário com conferência de códigos e componentes de via"
+            loading="eager"
+            decoding="sync"
+          />
+        </div>
+        <div class="modulo-corpo">
+          <div class="modulo-topo">
+            <h2>Catálogo</h2>
+            <span id="badgeCatalogo" class="modulo-status">Ativo</span>
+          </div>
+          <p>Consulte códigos oficiais, descrições técnicas e aprovisionadores responsáveis antes de abrir uma solicitação.</p>
+          <span class="modulo-acao">Verificar catálogo →</span>
+        </div>
+      </a>
+
+      <a
+        id="cardMonitoramento"
+        class="modulo-card"
+        href="https://globalvale.sharepoint.com/sites/MateriaisFerroviriosVPEFC/SitePages/Prot%C3%B3tipo---Monitoramento-de-Compras.aspx?source=https%3A%2F%2Fglobalvale.sharepoint.com%2Fsites%2FMateriaisFerroviriosVPEFC%2FSitePages%2FForms%2FByAuthor.aspx"
+      >
+        <div class="modulo-midia">
+          <img
+            id="imgMonitoramento"
+            src="https://globalvale.sharepoint.com/sites/MateriaisFerroviriosVPEFC/SiteAssets/d575d5e8-a4c9-5750-8cec-90b745804cf5.jpeg"
+            alt="Sala de controle ferroviário monitorando compras e rastreamento de suprimentos"
+            loading="eager"
+            decoding="sync"
+          />
+        </div>
+        <div class="modulo-corpo">
+          <div class="modulo-topo">
+            <h2>Monitoramento de compras</h2>
+            <span id="badgeMonitoramento" class="modulo-status">Ativo</span>
+          </div>
+          <p>Acompanhe o andamento das solicitações enviadas, volumes registrados e status de atendimento.</p>
+          <span class="modulo-acao">Abrir monitoramento →</span>
+        </div>
+      </a>
+
+      <a
+        id="cardDashboards"
+        class="modulo-card"
+        href="#"
+        aria-disabled="true"
+      >
+        <div class="modulo-midia">
+          <img
+            id="imgDashboards"
+            src="https://globalvale.sharepoint.com/sites/MateriaisFerroviriosVPEFC/SiteAssets/dashboards-cma-vale.jpeg"
+            alt="Painel central de indicadores da Coordenação de Competitividade e Materiais"
+            loading="eager"
+            decoding="sync"
+          />
+        </div>
+        <div class="modulo-corpo">
+          <div class="modulo-topo">
+            <h2>Dashboards</h2>
+            <span id="badgeDashboards" class="modulo-status pendente">Em configuração</span>
+          </div>
+          <p>Visualize indicadores executivos, status de compras e rastreabilidade de pedidos em painéis consolidados.</p>
+          <span class="modulo-acao">Acessar dashboards →</span>
+        </div>
+      </a>
+    </main>
+
+    <footer class="rodape-portal">
+      <span id="avisoNavegacao" class="aviso-navegacao" role="status"></span>
+      <span>Vale · Estrada de Ferro Carajás · Coordenação de Competitividade e Materiais</span>
+    </footer>
+  </div>
 </div>
 
-<script src="https://globalvale.sharepoint.com/sites/MateriaisFerroviriosVPEFC/SiteAssets/home-compras.js?v=5"></script>
+<script src="https://globalvale.sharepoint.com/sites/MateriaisFerroviriosVPEFC/SiteAssets/home-compras.js?v=7"></script>
