@@ -1,79 +1,320 @@
 <style>
 :root {
-  --verde: #007E7A;
-  --verde-dark: #005a57;
-  --amarelo: #ECB11F;
-  --texto: #0f172a;
+  --vale-teal: #007E7A;
+  --vale-teal-dark: #005a57;
+  --vale-gold: #ECB11F;
+  --vale-ink: #102a29;
+  --vale-text: #1e293b;
+  --vale-muted: #52606d;
+  --vale-surface: #ffffff;
+  --vale-border: #d9e2e2;
 }
 
-#homeTeste {
+#portalHomeVale {
   font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
-  max-width: 1040px;
-  margin: 28px auto;
-  padding: 0 16px;
+  color: var(--vale-text);
+  max-width: 1200px;
+  width: 100%;
+  margin: 24px auto;
+  padding: 0 20px;
+  line-height: 1.5;
 }
 
-#homeTeste .hero {
-  background: linear-gradient(135deg, var(--verde) 0%, var(--verde-dark) 100%);
-  color: #ffffff;
-  padding: 36px 40px;
-  border-bottom: 4px solid var(--amarelo);
-  border-radius: 16px;
-  box-shadow: 0 10px 26px rgba(0, 90, 87, 0.16);
+#portalHomeVale * {
+  box-sizing: border-box;
+}
+
+#portalHomeVale .cabecalho-institucional {
+  background: var(--vale-surface);
+  border: 1px solid var(--vale-border);
+  border-top: 4px solid var(--vale-teal);
+  border-radius: 12px;
+  padding: 28px 34px;
+  margin-bottom: 24px;
+  box-shadow: 0 4px 16px rgba(16, 42, 41, 0.05);
   display: flex;
   justify-content: space-between;
-  align-items: center;
+  align-items: flex-end;
   gap: 24px;
 }
 
-#homeTeste h1 {
-  margin: 0;
-  font-size: 26px;
-  font-weight: 700;
-}
-
-#homeTeste p {
-  margin: 8px 0 0;
-  font-size: 14px;
-  opacity: 0.92;
-}
-
-#homeTeste .btn-navegar {
+#portalHomeVale .eyebrow {
   display: inline-flex;
   align-items: center;
-  background: var(--amarelo);
-  color: var(--texto);
-  text-decoration: none;
-  padding: 13px 22px;
-  border-radius: 10px;
-  font-size: 14px;
+  gap: 8px;
+  font-size: 11.5px;
   font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--vale-teal-dark);
+  margin-bottom: 8px;
+}
+
+#portalHomeVale .eyebrow::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  background: var(--vale-gold);
+}
+
+#portalHomeVale .cabecalho-institucional h1 {
+  margin: 0;
+  font-size: 26px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  color: var(--vale-ink);
+}
+
+#portalHomeVale .cabecalho-institucional p {
+  margin: 6px 0 0;
+  font-size: 14px;
+  color: var(--vale-muted);
+  max-width: 660px;
+}
+
+#portalHomeVale .meta-unidade {
+  text-align: right;
+  font-size: 12px;
+  color: var(--vale-muted);
+  white-space: nowrap;
+  padding-left: 18px;
+  border-left: 1px solid var(--vale-border);
+}
+
+#portalHomeVale .meta-unidade strong {
+  display: block;
+  font-size: 13px;
+  color: var(--vale-ink);
+  font-weight: 600;
+}
+
+#portalHomeVale .grade-modulos {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px;
+}
+
+#portalHomeVale .modulo-card {
+  display: flex;
+  flex-direction: column;
+  background: var(--vale-surface);
+  border: 1px solid var(--vale-border);
+  border-radius: 12px;
+  overflow: hidden;
+  text-decoration: none;
+  color: inherit;
+  box-shadow: 0 4px 14px rgba(16, 42, 41, 0.04);
+  transition: transform 0.16s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+
+#portalHomeVale .modulo-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--vale-teal);
+  box-shadow: 0 12px 26px rgba(0, 90, 87, 0.11);
+}
+
+#portalHomeVale .modulo-card:focus-visible {
+  outline: 3px solid var(--vale-gold);
+  outline-offset: 2px;
+}
+
+#portalHomeVale .modulo-midia {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: linear-gradient(145deg, #e9f1f0 0%, #dbe6e5 100%);
+  border-bottom: 1px solid var(--vale-border);
+  overflow: hidden;
+}
+
+#portalHomeVale .modulo-midia img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+#portalHomeVale .modulo-midia.sem-imagem::after {
+  content: attr(data-placeholder);
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--vale-teal-dark);
+  background: linear-gradient(135deg, rgba(0, 126, 122, 0.08) 0%, rgba(0, 90, 87, 0.03) 100%);
+}
+
+#portalHomeVale .modulo-midia.sem-imagem img {
+  opacity: 0;
+}
+
+#portalHomeVale .modulo-corpo {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  padding: 20px 22px 22px;
+}
+
+#portalHomeVale .modulo-topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+#portalHomeVale .modulo-corpo h2 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--vale-ink);
+}
+
+#portalHomeVale .modulo-status {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: #e6f4f3;
+  color: var(--vale-teal-dark);
   white-space: nowrap;
 }
 
-#homeTeste .btn-navegar:hover {
-  filter: brightness(0.95);
+#portalHomeVale .modulo-corpo p {
+  margin: 0 0 18px;
+  font-size: 13.5px;
+  color: var(--vale-muted);
+  flex: 1;
 }
 
-@media (max-width: 780px) {
-  #homeTeste .hero {
+#portalHomeVale .modulo-acao {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--vale-teal-dark);
+  padding-top: 12px;
+  border-top: 1px solid #eef2f2;
+}
+
+#portalHomeVale .modulo-card:hover .modulo-acao {
+  color: var(--vale-teal);
+}
+
+#portalHomeVale .rodape-portal {
+  margin-top: 20px;
+  padding: 12px 4px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  font-size: 12px;
+  color: var(--vale-muted);
+}
+
+#portalHomeVale .aviso-navegacao {
+  color: var(--vale-teal-dark);
+  font-weight: 600;
+  min-height: 18px;
+}
+
+@media (max-width: 960px) {
+  #portalHomeVale .grade-modulos {
+    grid-template-columns: 1fr;
+  }
+  #portalHomeVale .cabecalho-institucional {
     flex-direction: column;
     align-items: flex-start;
+  }
+  #portalHomeVale .meta-unidade {
+    text-align: left;
+    border-left: 0;
+    padding-left: 0;
   }
 }
 </style>
 
-<div id="homeTeste">
-  <header class="hero">
+<div id="portalHomeVale">
+  <header class="cabecalho-institucional">
     <div>
-      <h1>Portal de Solicitação de Compras</h1>
-      <p>Teste isolado de navegação para o formulário de materiais.</p>
+      <span class="eyebrow">Gestão de Materiais Ferroviários</span>
+      <h1>Portal de Compras e Suprimentos</h1>
+      <p>Acesse os fluxos operacionais de solicitação, consulta de catálogo e acompanhamento de pedidos.</p>
     </div>
+    <div class="meta-unidade">
+      <strong>Estrada de Ferro Carajás · VPEFC</strong>
+      <span>Ambiente SharePoint</span>
+    </div>
+  </header>
+
+  <main class="grade-modulos" aria-label="Módulos do portal">
     <a
-      class="btn-navegar"
+      id="cardSolicitacoes"
+      class="modulo-card"
       href="https://globalvale.sharepoint.com/sites/MateriaisFerroviriosVPEFC/SitePages/Prot%C3%B3tipoP%C3%A1gina.aspx"
     >
-      Ir para solicitações
+      <div id="midiaSolicitacoes" class="modulo-midia sem-imagem" data-placeholder="Imagem · Solicitações (16:9)">
+        <img id="imgSolicitacoes" alt="Engenheira em oficina ferroviária consultando requisição de materiais" />
+      </div>
+      <div class="modulo-corpo">
+        <div class="modulo-topo">
+          <h2>Solicitações</h2>
+          <span class="modulo-status">Ativo</span>
+        </div>
+        <p>Registre novas requisições de materiais vinculando solicitante, área de custo, item do catálogo e quantidade.</p>
+        <span class="modulo-acao">Acessar solicitações →</span>
+      </div>
     </a>
-  </header>
+
+    <a
+      id="cardCatalogo"
+      class="modulo-card"
+      href="https://globalvale.sharepoint.com/sites/MateriaisFerroviriosVPEFC/SitePages/Prot%C3%B3tipo--P%C3%A1gina-Cat%C3%A1logo.aspx?source=https%3A%2F%2Fglobalvale.sharepoint.com%2Fsites%2FMateriaisFerroviriosVPEFC%2FSitePages%2FForms%2FByAuthor.aspx"
+    >
+      <div id="midiaCatalogo" class="modulo-midia sem-imagem" data-placeholder="Imagem · Catálogo (16:9)">
+        <img id="imgCatalogo" alt="Almoxarifado ferroviário com conferência de códigos e componentes de via" />
+      </div>
+      <div class="modulo-corpo">
+        <div class="modulo-topo">
+          <h2>Catálogo</h2>
+          <span id="badgeCatalogo" class="modulo-status">Ativo</span>
+        </div>
+        <p>Consulte códigos oficiais, descrições técnicas e aprovisionadores responsáveis antes de abrir uma solicitação.</p>
+        <span class="modulo-acao">Verificar catálogo →</span>
+      </div>
+    </a>
+
+    <a
+      id="cardMonitoramento"
+      class="modulo-card"
+      href="https://globalvale.sharepoint.com/sites/MateriaisFerroviriosVPEFC/SitePages/Prot%C3%B3tipo---Monitoramento-de-Compras.aspx?source=https%3A%2F%2Fglobalvale.sharepoint.com%2Fsites%2FMateriaisFerroviriosVPEFC%2FSitePages%2FForms%2FByAuthor.aspx"
+    >
+      <div id="midiaMonitoramento" class="modulo-midia sem-imagem" data-placeholder="Imagem · Monitoramento (16:9)">
+        <img id="imgMonitoramento" alt="Sala de controle ferroviário monitorando compras e rastreamento de suprimentos" />
+      </div>
+      <div class="modulo-corpo">
+        <div class="modulo-topo">
+          <h2>Monitoramento de compras</h2>
+          <span id="badgeMonitoramento" class="modulo-status">Ativo</span>
+        </div>
+        <p>Acompanhe o andamento das solicitações enviadas, volumes registrados e status de atendimento.</p>
+        <span class="modulo-acao">Abrir monitoramento →</span>
+      </div>
+    </a>
+  </main>
+
+  <footer class="rodape-portal">
+    <span id="avisoNavegacao" class="aviso-navegacao" role="status"></span>
+    <span>Vale · Materiais Ferroviários VPEFC</span>
+  </footer>
 </div>
+
+<script src="https://globalvale.sharepoint.com/sites/MateriaisFerroviriosVPEFC/SiteAssets/home-compras.js?v=4"></script>
