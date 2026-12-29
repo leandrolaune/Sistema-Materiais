@@ -4,17 +4,18 @@
 const CONFIG = {
     urls: {
         solicitacoes: "https://globalvale.sharepoint.com/sites/MateriaisFerroviriosVPEFC/SitePages/Prot%C3%B3tipoP%C3%A1gina.aspx",
-        catalogo: "https://globalvale.sharepoint.com/sites/MateriaisFerroviriosVPEFC/SitePages/Prot%C3%B3tipo--P%C3%A1gina-Cat%C3%A1logo.aspx?source=https%3A%2F%2Fglobalvale.sharepoint.com%2Fsites%2FMateriaisFerroviriosVPEFC%2FSitePages%2FForms%2FByAuthor.aspx",
         monitoramento: "https://globalvale.sharepoint.com/sites/MateriaisFerroviriosVPEFC/SitePages/Prot%C3%B3tipo---Monitoramento-de-Compras.aspx?source=https%3A%2F%2Fglobalvale.sharepoint.com%2Fsites%2FMateriaisFerroviriosVPEFC%2FSitePages%2FForms%2FByAuthor.aspx",
-        // Preencha quando criar a página de Dashboards:
-        dashboards: ""
+        catalogo: "https://globalvale.sharepoint.com/sites/MateriaisFerroviriosVPEFC/SitePages/Prot%C3%B3tipo--P%C3%A1gina-Cat%C3%A1logo.aspx?source=https%3A%2F%2Fglobalvale.sharepoint.com%2Fsites%2FMateriaisFerroviriosVPEFC%2FSitePages%2FForms%2FByAuthor.aspx",
+        // Preencha quando as páginas/links estiverem prontos:
+        powerBI: "",
+        tutorial: ""
     },
     imagens: {
-        banner: "https://globalvale.sharepoint.com/sites/MateriaisFerroviriosVPEFC/SiteAssets/banner-portal-vale.jpeg",
-        solicitacoes: "https://globalvale.sharepoint.com/sites/MateriaisFerroviriosVPEFC/SiteAssets/915e89d8bccd.jpeg",
-        catalogo: "https://globalvale.sharepoint.com/sites/MateriaisFerroviriosVPEFC/SiteAssets/801801598804301006.jpeg",
-        monitoramento: "https://globalvale.sharepoint.com/sites/MateriaisFerroviriosVPEFC/SiteAssets/d575d5e8-a4c9-5750-8cec-90b745804cf5.jpeg",
-        dashboards: "https://globalvale.sharepoint.com/sites/MateriaisFerroviriosVPEFC/SiteAssets/dashboards-cma-vale.jpeg"
+        banner: "https://globalvale.sharepoint.com/sites/MateriaisFerroviriosVPEFC/SiteAssets/banner-sistema-efc-v2.png?v=1",
+        solicitacoes: "https://globalvale.sharepoint.com/sites/MateriaisFerroviriosVPEFC/SiteAssets/915e89d8bccd.jpeg?v=1",
+        monitoramento: "https://globalvale.sharepoint.com/sites/MateriaisFerroviriosVPEFC/SiteAssets/d575d5e8-a4c9-5750-8cec-90b745804cf5.jpeg?v=1",
+        catalogo: "https://globalvale.sharepoint.com/sites/MateriaisFerroviriosVPEFC/SiteAssets/801801598804301006.jpeg?v=1",
+        gestaoEstoque: "https://globalvale.sharepoint.com/sites/MateriaisFerroviriosVPEFC/SiteAssets/dashboards-cma-vale.jpeg?v=2"
     }
 };
 
@@ -43,9 +44,9 @@ function configurarCard(cardId, badgeId, url, nomeModulo, estadoArraste) {
         card.setAttribute("aria-disabled", "true");
         card.addEventListener("click", evento => {
             evento.preventDefault();
-            if (estadoArraste.moveu) return;
+            if (estadoArraste && estadoArraste.moveu) return;
             if (aviso) {
-                aviso.textContent = "A página de " + nomeModulo + " ainda não foi vinculada em CONFIG.urls.";
+                aviso.textContent = "O link de " + nomeModulo + " ainda não foi vinculado em CONFIG.urls.";
             }
         });
         return;
@@ -59,7 +60,7 @@ function configurarCard(cardId, badgeId, url, nomeModulo, estadoArraste) {
     }
 
     card.addEventListener("click", evento => {
-        if (estadoArraste.moveu) {
+        if (estadoArraste && estadoArraste.moveu) {
             evento.preventDefault();
             return;
         }
@@ -136,16 +137,19 @@ function iniciar() {
 
     sincronizarImagem("bannerTopo", CONFIG.imagens.banner);
     sincronizarImagem("imgSolicitacoes", CONFIG.imagens.solicitacoes);
-    sincronizarImagem("imgCatalogo", CONFIG.imagens.catalogo);
     sincronizarImagem("imgMonitoramento", CONFIG.imagens.monitoramento);
-    sincronizarImagem("imgDashboards", CONFIG.imagens.dashboards);
+    sincronizarImagem("imgCatalogo", CONFIG.imagens.catalogo);
+    sincronizarImagem("imgGestaoEstoque", CONFIG.imagens.gestaoEstoque);
 
     const estadoArraste = configurarCarrossel();
 
     configurarCard("cardSolicitacoes", null, CONFIG.urls.solicitacoes, "Solicitações", estadoArraste);
-    configurarCard("cardCatalogo", "badgeCatalogo", CONFIG.urls.catalogo, "Catálogo", estadoArraste);
     configurarCard("cardMonitoramento", "badgeMonitoramento", CONFIG.urls.monitoramento, "Monitoramento de compras", estadoArraste);
-    configurarCard("cardDashboards", "badgeDashboards", CONFIG.urls.dashboards, "Dashboards", estadoArraste);
+    configurarCard("cardCatalogo", "badgeCatalogo", CONFIG.urls.catalogo, "Catálogo", estadoArraste);
+    // cardGestaoEstoque permanece estático (apenas visualização)
+
+    configurarCard("cardPowerBI", "badgePowerBI", CONFIG.urls.powerBI, "Dashboards Power BI", null);
+    configurarCard("cardTutorial", "badgeTutorial", CONFIG.urls.tutorial, "PROs e Tutorial do sistema", null);
 }
 
 if (document.readyState === "loading") {
