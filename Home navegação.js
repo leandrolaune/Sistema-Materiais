@@ -11,7 +11,7 @@ const CONFIG = {
         tutorial: ""
     },
     imagens: {
-        banner: "https://globalvale.sharepoint.com/sites/MateriaisFerroviriosVPEFC/SiteAssets/banner-sistema-efc-v2.png?v=1",
+        banner: "https://globalvale.sharepoint.com/sites/MateriaisFerroviriosVPEFC/SiteAssets/banner-sistema-efc-v2.jpeg?v=1",
         solicitacoes: "https://globalvale.sharepoint.com/sites/MateriaisFerroviriosVPEFC/SiteAssets/915e89d8bccd.jpeg?v=1",
         monitoramento: "https://globalvale.sharepoint.com/sites/MateriaisFerroviriosVPEFC/SiteAssets/d575d5e8-a4c9-5750-8cec-90b745804cf5.jpeg?v=1",
         catalogo: "https://globalvale.sharepoint.com/sites/MateriaisFerroviriosVPEFC/SiteAssets/801801598804301006.jpeg?v=1",
