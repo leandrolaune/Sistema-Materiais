@@ -34,7 +34,7 @@ function sincronizarImagem(imgId, url) {
 
 function configurarCard(cardId, badgeId, url, nomeModulo, estadoArraste) {
     const card = $(cardId);
-    const badge = $(badgeId);
+    const badge = badgeId ? $(badgeId) : null;
     const aviso = $("avisoNavegacao");
     const destino = String(url || "").trim();
 
@@ -149,9 +149,9 @@ function iniciar() {
     configurarCard("cardCatalogo", "badgeCatalogo", CONFIG.urls.catalogo, "Catálogo", estadoArraste);
     // cardGestaoEstoque permanece estático (apenas visualização)
 
-    configurarCard("cardPowerBI", "badgePowerBI", CONFIG.urls.powerBI, "Dashboards Power BI", null);
-    configurarCard("cardTutorial", "badgeTutorial", CONFIG.urls.tutorial, "PROs e Tutorial do sistema", null);
-    configurarCard("cardBasesExcel", "badgeBasesExcel", CONFIG.urls.basesExcel, "Bases Excel", null);
+    configurarCard("cardPowerBI", null, CONFIG.urls.powerBI, "Dashboards Power BI", null);
+    configurarCard("cardTutorial", null, CONFIG.urls.tutorial, "PROs e Tutorial do sistema", null);
+    configurarCard("cardBasesExcel", null, CONFIG.urls.basesExcel, "Bases Excel", null);
 }
 
 if (document.readyState === "loading") {
