@@ -8,14 +8,15 @@ const CONFIG = {
         catalogo: "https://globalvale.sharepoint.com/sites/MateriaisFerroviriosVPEFC/SitePages/Prot%C3%B3tipo--P%C3%A1gina-Cat%C3%A1logo.aspx?source=https%3A%2F%2Fglobalvale.sharepoint.com%2Fsites%2FMateriaisFerroviriosVPEFC%2FSitePages%2FForms%2FByAuthor.aspx",
         // Preencha quando as páginas/links estiverem prontos:
         powerBI: "",
-        tutorial: ""
+        tutorial: "",
+        basesExcel: ""
     },
     imagens: {
         banner: "https://globalvale.sharepoint.com/sites/MateriaisFerroviriosVPEFC/SiteAssets/banner-sistema-efc-v2.jpeg?v=1",
         solicitacoes: "https://globalvale.sharepoint.com/sites/MateriaisFerroviriosVPEFC/SiteAssets/915e89d8bccd.jpeg?v=1",
         monitoramento: "https://globalvale.sharepoint.com/sites/MateriaisFerroviriosVPEFC/SiteAssets/d575d5e8-a4c9-5750-8cec-90b745804cf5.jpeg?v=1",
         catalogo: "https://globalvale.sharepoint.com/sites/MateriaisFerroviriosVPEFC/SiteAssets/801801598804301006.jpeg?v=1",
-        gestaoEstoque: "https://globalvale.sharepoint.com/sites/MateriaisFerroviriosVPEFC/SiteAssets/dashboards-cma-vale.jpeg?v=2"
+        gestaoEstoque: "https://globalvale.sharepoint.com/sites/MateriaisFerroviriosVPEFC/SiteAssets/dashboards-cma-vale.jpeg?v=1"
     }
 };
 
@@ -150,6 +151,7 @@ function iniciar() {
 
     configurarCard("cardPowerBI", "badgePowerBI", CONFIG.urls.powerBI, "Dashboards Power BI", null);
     configurarCard("cardTutorial", "badgeTutorial", CONFIG.urls.tutorial, "PROs e Tutorial do sistema", null);
+    configurarCard("cardBasesExcel", "badgeBasesExcel", CONFIG.urls.basesExcel, "Bases Excel", null);
 }
 
 if (document.readyState === "loading") {
