@@ -1,412 +1,597 @@
 <style>
 :root {
-  --verde: #007E7A;
-  --verde-dark: #005a57;
-  --verde-soft: #f0fdfa;
-  --verde-border: #99f6e4;
-  --amarelo: #ECB11F;
-  --borda: #e2e8f0;
-  --texto: #0f172a;
-  --texto-sec: #475569;
-  --texto-muted: #64748b;
-  --fundo-card: #ffffff;
-  --fundo-suave: #f8fafc;
+  --vale-teal: #007E7A;
+  --vale-teal-dark: #005a57;
+  --vale-teal-soft: #e6f4f3;
+  --vale-gold: #ECB11F;
+  --vale-ink: #102a29;
+  --vale-text: #1e293b;
+  --vale-muted: #52606d;
+  --vale-surface: #ffffff;
+  --vale-border: #d9e2e2;
 }
 
-#formComprasApp {
+#portalHomeVale {
   font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
-  color: var(--texto);
-  max-width: 960px;
+  color: var(--vale-text);
   width: 100%;
-  margin: 28px auto;
-  padding: 0 16px;
+  max-width: 100%;
+  margin: 0;
+  padding: 0;
   line-height: 1.5;
+  background: transparent;
 }
 
-#formComprasApp * {
+#portalHomeVale * {
   box-sizing: border-box;
 }
 
-#formComprasApp .cabecalho {
-  background: linear-gradient(135deg, var(--verde) 0%, var(--verde-dark) 100%);
-  color: #ffffff;
-  padding: 28px 34px;
-  border-bottom: 4px solid var(--amarelo);
-  border-radius: 16px 16px 0 0;
-  box-shadow: 0 10px 26px rgba(0, 90, 87, 0.14);
-}
-
-#formComprasApp .cabecalho h1 {
+/* Banner completo de ponta a ponta colado no topo */
+#portalHomeVale .banner-topo {
+  width: 100%;
   margin: 0;
-  font-size: 24px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-}
-
-#formComprasApp .cabecalho p {
-  margin: 6px 0 0;
-  font-size: 13.5px;
-  opacity: 0.92;
-}
-
-#formComprasApp .card-form {
-  background: var(--fundo-card);
-  border: 1px solid var(--borda);
-  border-top: 0;
-  border-radius: 0 0 16px 16px;
-  padding: 28px 34px;
-  box-shadow: 0 10px 26px rgba(15, 23, 42, 0.05);
-}
-
-#formComprasApp .grid-campos {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 20px;
-}
-
-#formComprasApp .campo {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-}
-
-#formComprasApp .campo-full {
-  grid-column: 1 / -1;
-}
-
-#formComprasApp label {
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--texto);
-  margin-bottom: 6px;
-}
-
-#formComprasApp .linha-input {
-  display: flex;
-  gap: 8px;
-}
-
-#formComprasApp input[type="text"],
-#formComprasApp input[type="number"] {
-  width: 100%;
-  padding: 11px 13px;
-  border: 1px solid #cbd5e1;
-  border-radius: 9px;
-  font-size: 14px;
-  font-family: inherit;
-  color: var(--texto);
+  padding: 0;
   background: #ffffff;
-  transition: border-color 0.15s, box-shadow 0.15s;
+  line-height: 0;
+  overflow: hidden;
 }
 
-#formComprasApp input:focus {
-  outline: none;
-  border-color: var(--verde);
-  box-shadow: 0 0 0 3px rgba(0, 126, 122, 0.14);
-}
-
-#formComprasApp .btn-secundario {
-  padding: 10px 14px;
-  border: 1px solid var(--verde);
-  background: var(--verde-soft);
-  color: var(--verde-dark);
-  border-radius: 9px;
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-  white-space: nowrap;
-}
-
-#formComprasApp .btn-secundario:hover {
-  background: var(--verde);
-  color: #ffffff;
-}
-
-#formComprasApp .lista-sugestoes {
-  display: none;
-  position: absolute;
-  top: 100%;
-  left: 0;
-  right: 0;
-  z-index: 40;
-  margin-top: 4px;
-  background: #ffffff;
-  border: 1px solid var(--borda);
-  border-radius: 10px;
-  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.14);
-  max-height: 240px;
-  overflow-y: auto;
-}
-
-#formComprasApp .sugestao {
-  display: flex;
-  flex-direction: column;
+#portalHomeVale .banner-topo img {
   width: 100%;
-  text-align: left;
-  padding: 10px 14px;
-  border: 0;
-  border-bottom: 1px solid #f1f5f9;
-  background: transparent;
-  cursor: pointer;
-  font-family: inherit;
-}
-
-#formComprasApp .sugestao:last-child {
-  border-bottom: 0;
-}
-
-#formComprasApp .sugestao:hover {
-  background: var(--verde-soft);
-}
-
-#formComprasApp .sugestao strong {
-  font-size: 13.5px;
-  color: var(--texto);
-}
-
-#formComprasApp .sugestao small {
-  font-size: 12px;
-  color: var(--texto-muted);
-}
-
-#formComprasApp .status-campo {
-  font-size: 12px;
-  color: var(--texto-muted);
-  margin-top: 5px;
-}
-
-#formComprasApp .painel-material {
-  display: none;
-  grid-column: 1 / -1;
-  background: var(--verde-soft);
-  border: 1px solid var(--verde-border);
-  border-radius: 12px;
-  padding: 16px 20px;
-}
-
-#formComprasApp .painel-material-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 14px;
-  font-size: 13px;
-}
-
-#formComprasApp .painel-material small {
+  height: auto;
   display: block;
-  color: var(--texto-muted);
-  font-size: 11.5px;
-  font-weight: 600;
 }
 
-#formComprasApp .painel-material strong {
-  color: var(--verde-dark);
+/* Área interna dos módulos */
+#portalHomeVale .area-conteudo {
+  max-width: 1280px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 20px 16px 16px;
 }
 
-#formComprasApp .mensagem {
-  display: none;
-  margin-top: 18px;
-  padding: 12px 16px;
-  border-radius: 10px;
-  font-size: 13.5px;
-  font-weight: 600;
-}
-
-#formComprasApp .mensagem.sucesso {
-  display: block;
-  background: #ecfdf5;
-  color: #065f46;
-  border: 1px solid #a7f3d0;
-}
-
-#formComprasApp .mensagem.erro {
-  display: block;
-  background: #fef2f2;
-  color: #991b1b;
-  border: 1px solid #fecaca;
-}
-
-#formComprasApp .rodape-acoes {
+/* Barra discreta de controle do carrossel */
+#portalHomeVale .barra-carrossel {
   display: flex;
+  align-items: center;
   justify-content: space-between;
-  align-items: center;
   gap: 12px;
-  margin-top: 26px;
-  padding-top: 18px;
-  border-top: 1px solid var(--borda);
-  flex-wrap: wrap;
+  margin-bottom: 12px;
 }
 
-#formComprasApp .acoes-direita {
-  display: flex;
-  gap: 10px;
-  align-items: center;
+#portalHomeVale .barra-carrossel .dica-rolagem {
+  font-size: 12px;
+  color: var(--vale-muted);
 }
 
-#formComprasApp .btn-home {
+#portalHomeVale .controles-scroll {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 11px 18px;
-  border-radius: 9px;
-  border: 1px solid var(--verde);
-  background: #ffffff;
-  color: var(--verde-dark);
-  font-size: 13.5px;
-  font-weight: 700;
+}
+
+#portalHomeVale .btn-scroll {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid var(--vale-border);
+  background: var(--vale-surface);
+  color: var(--vale-teal-dark);
+  font-size: 18px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease, opacity 0.15s ease;
+}
+
+#portalHomeVale .btn-scroll:hover:not(:disabled) {
+  border-color: var(--vale-teal);
+  background: var(--vale-teal-soft);
+}
+
+#portalHomeVale .btn-scroll:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+/* Faixa horizontal: 3 cards visíveis + 4º card lateral */
+#portalHomeVale .grade-modulos {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 22px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  padding: 4px 2px 14px;
+  cursor: grab;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: #b7c8c7 transparent;
+}
+
+#portalHomeVale .grade-modulos:active {
+  cursor: grabbing;
+}
+
+#portalHomeVale .grade-modulos::-webkit-scrollbar {
+  height: 7px;
+}
+
+#portalHomeVale .grade-modulos::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+#portalHomeVale .grade-modulos::-webkit-scrollbar-thumb {
+  background: #b7c8c7;
+  border-radius: 999px;
+}
+
+/* Mantém exatamente o tamanho de 1/3 da área (3 cards inteiros na tela) */
+#portalHomeVale .modulo-card {
+  flex: 0 0 calc((100% - 44px) / 3);
+  min-width: 280px;
+  scroll-snap-align: start;
+  display: flex;
+  flex-direction: column;
+  background: var(--vale-surface);
+  border: 1px solid var(--vale-border);
+  border-radius: 12px;
+  overflow: hidden;
   text-decoration: none;
-  cursor: pointer;
-  transition: background-color 0.15s, color 0.15s;
+  color: inherit;
+  box-shadow: 0 4px 14px rgba(16, 42, 41, 0.04);
+  transition: transform 0.16s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+  user-select: none;
 }
 
-#formComprasApp .btn-home:hover {
-  background: var(--verde);
-  color: #ffffff;
+#portalHomeVale .modulo-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--vale-teal);
+  box-shadow: 0 12px 26px rgba(0, 90, 87, 0.11);
 }
 
-#formComprasApp .btn-limpar {
-  padding: 11px 18px;
-  border-radius: 9px;
-  border: 1px solid #cbd5e1;
-  background: var(--fundo-suave);
-  color: var(--texto-sec);
-  font-size: 13.5px;
+#portalHomeVale .modulo-card:focus-visible {
+  outline: 3px solid var(--vale-gold);
+  outline-offset: 2px;
+}
+
+#portalHomeVale .modulo-card--estatico {
+  cursor: default;
+}
+
+#portalHomeVale .modulo-card--estatico:hover {
+  transform: none;
+  border-color: var(--vale-border);
+  box-shadow: 0 4px 14px rgba(16, 42, 41, 0.04);
+}
+
+/* Espaço de imagem em branco liso enquanto carrega */
+#portalHomeVale .modulo-midia {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #ffffff;
+  border-bottom: 1px solid var(--vale-border);
+  overflow: hidden;
+}
+
+#portalHomeVale .modulo-midia img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  pointer-events: none;
+}
+
+#portalHomeVale .modulo-corpo {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  padding: 20px 22px 22px;
+}
+
+#portalHomeVale .modulo-topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+#portalHomeVale .modulo-corpo h2 {
+  margin: 0;
+  font-size: 17px;
   font-weight: 600;
-  cursor: pointer;
+  color: var(--vale-ink);
 }
 
-#formComprasApp .btn-limpar:hover {
-  background: #e2e8f0;
-  color: var(--texto);
+#portalHomeVale .modulo-status {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: var(--vale-teal-soft);
+  color: var(--vale-teal-dark);
+  white-space: nowrap;
 }
 
-#formComprasApp .btn-salvar {
-  padding: 11px 22px;
-  border-radius: 9px;
-  border: 0;
-  background: var(--amarelo);
-  color: var(--texto);
+#portalHomeVale .modulo-status.pendente {
+  background: #fef7e6;
+  color: #7c5800;
+  border: 1px solid #f3dc9b;
+}
+
+#portalHomeVale .modulo-corpo p {
+  margin: 0 0 18px;
   font-size: 13.5px;
-  font-weight: 700;
-  cursor: pointer;
-  box-shadow: 0 4px 12px rgba(236, 177, 31, 0.28);
+  color: var(--vale-muted);
+  flex: 1;
 }
 
-#formComprasApp .btn-salvar:hover:not(:disabled) {
-  filter: brightness(0.96);
+#portalHomeVale .modulo-acao {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--vale-teal-dark);
+  padding-top: 12px;
+  border-top: 1px solid #eef2f2;
 }
 
-#formComprasApp .btn-salvar:disabled {
-  opacity: 0.65;
-  cursor: not-allowed;
+#portalHomeVale .modulo-card:hover .modulo-acao {
+  color: var(--vale-teal);
 }
 
-#formComprasApp .rodape-sistema {
+#portalHomeVale .modulo-card--estatico:hover .modulo-acao {
+  color: var(--vale-teal-dark);
+}
+
+/* ===================================================
+   SEÇÃO INFERIOR: CARDS RETANGULARES DE APOIO
+   =================================================== */
+#portalHomeVale .secao-recursos {
+  margin-top: 26px;
+}
+
+#portalHomeVale .grade-recursos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px;
+}
+
+#portalHomeVale .recurso-card {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  min-height: 116px;
+  padding: 26px 24px;
+  background: var(--vale-surface);
+  border: 1px solid var(--vale-border);
+  border-radius: 12px;
+  text-decoration: none;
+  color: inherit;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 4px 14px rgba(16, 42, 41, 0.035);
+  transition: transform 0.16s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+
+#portalHomeVale .recurso-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--vale-teal);
+  box-shadow: 0 10px 24px rgba(0, 90, 87, 0.1);
+}
+
+#portalHomeVale .recurso-card:focus-visible {
+  outline: 3px solid var(--vale-gold);
+  outline-offset: 2px;
+}
+
+#portalHomeVale .recurso-icone {
+  flex: 0 0 52px;
+  width: 52px;
+  height: 52px;
+  border-radius: 10px;
+  background: var(--vale-teal-soft);
+  color: var(--vale-teal-dark);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(0, 126, 122, 0.16);
+}
+
+#portalHomeVale .recurso-icone svg {
+  width: 26px;
+  height: 26px;
+  display: block;
+}
+
+#portalHomeVale .recurso-conteudo {
+  flex: 1;
+  min-width: 0;
+}
+
+#portalHomeVale .recurso-topo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 5px;
+}
+
+#portalHomeVale .recurso-conteudo h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--vale-ink);
+  letter-spacing: -0.01em;
+}
+
+#portalHomeVale .recurso-conteudo p {
+  margin: 0;
+  font-size: 13.5px;
+  color: var(--vale-muted);
+  line-height: 1.5;
+}
+
+#portalHomeVale .recurso-seta {
+  flex: 0 0 auto;
+  color: var(--vale-teal-dark);
+  font-size: 18px;
+  font-weight: 600;
+  transition: transform 0.16s ease, color 0.16s ease;
+}
+
+#portalHomeVale .recurso-card:hover .recurso-seta {
+  transform: translateX(4px);
+  color: var(--vale-teal);
+}
+
+/* Rodapé institucional */
+#portalHomeVale .rodape-portal {
+  margin-top: 22px;
+  padding: 14px 4px 18px;
+  border-top: 1px solid #e6eded;
   display: flex;
   justify-content: space-between;
-  margin-top: 14px;
+  align-items: flex-start;
+  gap: 12px;
   font-size: 12px;
-  color: var(--texto-muted);
+  color: var(--vale-muted);
 }
 
-@media (max-width: 760px) {
-  #formComprasApp .grid-campos,
-  #formComprasApp .painel-material-grid {
+#portalHomeVale .rodape-info {
+  text-align: right;
+  line-height: 1.5;
+}
+
+#portalHomeVale .rodape-credito {
+  display: block;
+  font-size: 11.5px;
+  color: #6c7a86;
+  margin-top: 2px;
+}
+
+#portalHomeVale .aviso-navegacao {
+  color: #7c5800;
+  font-weight: 600;
+  min-height: 18px;
+}
+
+@media (max-width: 960px) {
+  #portalHomeVale .modulo-card {
+    flex: 0 0 85%;
+    min-width: 260px;
+  }
+  #portalHomeVale .grade-recursos {
     grid-template-columns: 1fr;
   }
-  #formComprasApp .cabecalho,
-  #formComprasApp .card-form {
-    padding: 22px 18px;
-  }
-  #formComprasApp .rodape-acoes {
+  #portalHomeVale .rodape-portal {
     flex-direction: column;
-    align-items: stretch;
+    align-items: flex-start;
   }
-  #formComprasApp .acoes-direita {
-    justify-content: flex-end;
+  #portalHomeVale .rodape-info {
+    text-align: left;
   }
 }
 </style>
 
-<div id="formComprasApp">
-  <header class="cabecalho">
-    <h1>Solicitação de Compra de Materiais</h1>
-    <p>Materiais Ferroviários · VPEFC — Selecione o solicitante, o item do catálogo e informe a quantidade.</p>
+<div id="portalHomeVale">
+  <header class="banner-topo">
+    <img
+      id="bannerTopo"
+      src="https://globalvale.sharepoint.com/sites/MateriaisFerroviriosVPEFC/SiteAssets/banner-sistema-efc-v2.jpeg?v=1"
+      alt="Sistema de Gestão de Materiais Ferroviários EFC — Estrada de Ferro Carajás · Coordenação de Competitividade e Materiais"
+      loading="eager"
+      fetchpriority="high"
+      decoding="sync"
+    />
   </header>
 
-  <form id="formCompras" class="card-form" novalidate>
-    <div class="grid-campos">
-      <div id="campoUsuario" class="campo">
-        <label for="solicitante">Solicitante</label>
-        <div class="linha-input">
-          <input id="solicitante" type="text" autocomplete="off" placeholder="Digite nome ou e-mail..." />
-          <button type="button" id="btnPesquisarUsuario" class="btn-secundario">Buscar</button>
-        </div>
-        <div id="listaUsuarios" class="lista-sugestoes"></div>
-        <span id="statusUsuario" class="status-campo">Pesquise por nome ou e-mail do usuário.</span>
-      </div>
-
-      <div class="campo">
-        <label for="areaCusto">Área de custo</label>
-        <input id="areaCusto" type="text" placeholder="Ex.: VP-EFC-01" />
-        <span class="status-campo">Informe a área de custo para registro.</span>
-      </div>
-
-      <div id="campoProduto" class="campo campo-full">
-        <label for="produto">Material do catálogo</label>
-        <div class="linha-input">
-          <input id="produto" type="text" autocomplete="off" placeholder="Digite o início da descrição do material..." />
-          <button type="button" id="btnPesquisarProduto" class="btn-secundario">Buscar</button>
-        </div>
-        <div id="listaProdutos" class="lista-sugestoes"></div>
-        <span id="statusProduto" class="status-campo">Pesquise e selecione um item do catálogo.</span>
-      </div>
-
-      <div id="painelMaterial" class="painel-material">
-        <div class="painel-material-grid">
-          <div>
-            <small>Código do catálogo</small>
-            <strong id="infoCodigo">—</strong>
-          </div>
-          <div>
-            <small>Descrição</small>
-            <strong id="infoDescricao">—</strong>
-          </div>
-          <div>
-            <small>Aprovisionador</small>
-            <strong id="infoAprovisionador">—</strong>
-          </div>
-        </div>
-      </div>
-
-      <div class="campo">
-        <label for="quantidade">Quantidade</label>
-        <input id="quantidade" type="number" min="1" step="1" placeholder="Ex.: 10" />
-        <span class="status-campo">Informe um número inteiro maior que zero.</span>
+  <div class="area-conteudo">
+    <div class="barra-carrossel">
+      <span class="dica-rolagem">Arraste ou use as setas para ver todos os módulos</span>
+      <div class="controles-scroll" aria-label="Navegar entre módulos">
+        <button id="btnScrollEsq" class="btn-scroll" type="button" aria-label="Ver módulos anteriores">‹</button>
+        <button id="btnScrollDir" class="btn-scroll" type="button" aria-label="Ver próximo módulo">›</button>
       </div>
     </div>
 
-    <div id="mensagem" class="mensagem" role="alert"></div>
-
-    <div class="rodape-acoes">
+    <main id="gradeModulos" class="grade-modulos" aria-label="Módulos do portal">
+      <!-- 1. Solicitações -->
       <a
-        id="btnHome"
-        class="btn-home"
-        href="https://globalvale.sharepoint.com/sites/MateriaisFerroviriosVPEFC/SitePages/Prot%C3%B3tipo-Navega%C3%A7%C3%A3o.aspx?source=https%3A%2F%2Fglobalvale.sharepoint.com%2Fsites%2FMateriaisFerroviriosVPEFC%2FSitePages%2FForms%2FByAuthor.aspx"
+        id="cardSolicitacoes"
+        class="modulo-card"
+        href="https://globalvale.sharepoint.com/sites/MateriaisFerroviriosVPEFC/SitePages/Prot%C3%B3tipoP%C3%A1gina.aspx"
       >
-        ← Home
+        <div class="modulo-midia">
+          <img
+            id="imgSolicitacoes"
+            src="https://globalvale.sharepoint.com/sites/MateriaisFerroviriosVPEFC/SiteAssets/915e89d8bccd.jpeg?v=1"
+            alt="Engenheira em oficina ferroviária consultando requisição de materiais"
+            loading="eager"
+            decoding="sync"
+          />
+        </div>
+        <div class="modulo-corpo">
+          <div class="modulo-topo">
+            <h2>Solicitações</h2>
+            <span class="modulo-status">Ativo</span>
+          </div>
+          <p>Registre novas requisições de materiais vinculando solicitante, área de custo, item do catálogo e quantidade.</p>
+          <span class="modulo-acao">Acessar solicitações →</span>
+        </div>
       </a>
 
-      <div class="acoes-direita">
-        <button type="button" id="btnLimpar" class="btn-limpar">Limpar</button>
-        <button type="submit" id="btnSalvar" class="btn-salvar">Enviar solicitação</button>
-      </div>
-    </div>
+      <!-- 2. Monitoramento de compras -->
+      <a
+        id="cardMonitoramento"
+        class="modulo-card"
+        href="https://globalvale.sharepoint.com/sites/MateriaisFerroviriosVPEFC/SitePages/Prot%C3%B3tipo---Monitoramento-de-Compras.aspx?source=https%3A%2F%2Fglobalvale.sharepoint.com%2Fsites%2FMateriaisFerroviriosVPEFC%2FSitePages%2FForms%2FByAuthor.aspx"
+      >
+        <div class="modulo-midia">
+          <img
+            id="imgMonitoramento"
+            src="https://globalvale.sharepoint.com/sites/MateriaisFerroviriosVPEFC/SiteAssets/d575d5e8-a4c9-5750-8cec-90b745804cf5.jpeg?v=1"
+            alt="Sala de controle ferroviário monitorando compras e rastreamento de suprimentos"
+            loading="eager"
+            decoding="sync"
+          />
+        </div>
+        <div class="modulo-corpo">
+          <div class="modulo-topo">
+            <h2>Monitoramento de compras</h2>
+            <span id="badgeMonitoramento" class="modulo-status">Ativo</span>
+          </div>
+          <p>Acompanhe o andamento das solicitações enviadas, volumes registrados e status de atendimento.</p>
+          <span class="modulo-acao">Abrir monitoramento →</span>
+        </div>
+      </a>
 
-    <div class="rodape-sistema">
-      <span id="statusSistema">Inicializando...</span>
-      <span>SharePoint REST</span>
-    </div>
-  </form>
+      <!-- 3. Catálogo -->
+      <a
+        id="cardCatalogo"
+        class="modulo-card"
+        href="https://globalvale.sharepoint.com/sites/MateriaisFerroviriosVPEFC/SitePages/Prot%C3%B3tipo--P%C3%A1gina-Cat%C3%A1logo.aspx?source=https%3A%2F%2Fglobalvale.sharepoint.com%2Fsites%2FMateriaisFerroviriosVPEFC%2FSitePages%2FForms%2FByAuthor.aspx"
+      >
+        <div class="modulo-midia">
+          <img
+            id="imgCatalogo"
+            src="https://globalvale.sharepoint.com/sites/MateriaisFerroviriosVPEFC/SiteAssets/801801598804301006.jpeg?v=1"
+            alt="Almoxarifado ferroviário com conferência de códigos e componentes de via"
+            loading="eager"
+            decoding="sync"
+          />
+        </div>
+        <div class="modulo-corpo">
+          <div class="modulo-topo">
+            <h2>Catálogo</h2>
+            <span id="badgeCatalogo" class="modulo-status">Ativo</span>
+          </div>
+          <p>Consulte códigos oficiais, descrições técnicas e aprovisionadores responsáveis antes de abrir uma solicitação.</p>
+          <span class="modulo-acao">Verificar catálogo →</span>
+        </div>
+      </a>
+
+      <!-- 4. Gestão de Estoque (mesma imagem original de Dashboards, apenas visual por enquanto) -->
+      <div
+        id="cardGestaoEstoque"
+        class="modulo-card modulo-card--estatico"
+        aria-label="Gestão de Estoque (em breve)"
+      >
+        <div class="modulo-midia">
+          <img
+            id="imgGestaoEstoque"
+            src="https://globalvale.sharepoint.com/sites/MateriaisFerroviriosVPEFC/SiteAssets/dashboards-cma-vale.jpeg?v=1"
+            alt="Painel central de gestão de estoque da Coordenação de Competitividade e Materiais"
+            loading="eager"
+            decoding="sync"
+          />
+        </div>
+        <div class="modulo-corpo">
+          <div class="modulo-topo">
+            <h2>Gestão de Estoque</h2>
+            <span id="badgeGestaoEstoque" class="modulo-status pendente">Em breve</span>
+          </div>
+          <p>Controle saldos disponíveis, níveis mínimos de reposição e movimentações de materiais ferroviários nos almoxarifados.</p>
+          <span class="modulo-acao">Em breve</span>
+        </div>
+      </div>
+    </main>
+
+    <!-- Seção inferior: cards retangulares -->
+    <section class="secao-recursos" aria-label="Recursos de apoio e indicadores">
+      <div class="grade-recursos">
+        <a id="cardPowerBI" class="recurso-card" href="#" aria-disabled="true">
+          <span class="recurso-icone" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 3v18h18"></path>
+              <rect x="7" y="13" width="3" height="5" rx="0.6" fill="currentColor" stroke="none"></rect>
+              <rect x="12" y="9" width="3" height="9" rx="0.6" fill="currentColor" stroke="none"></rect>
+              <rect x="17" y="5" width="3" height="13" rx="0.6" fill="currentColor" stroke="none"></rect>
+            </svg>
+          </span>
+          <div class="recurso-conteudo">
+            <div class="recurso-topo">
+              <h3>Dashboards Power BI</h3>
+              <span id="badgePowerBI" class="modulo-status pendente">Em breve</span>
+            </div>
+            <p>Acesse painéis gerenciais, KPIs de suprimentos, prazos de atendimento e análises consolidadas em tempo real.</p>
+          </div>
+          <span class="recurso-seta" aria-hidden="true">→</span>
+        </a>
+
+        <a id="cardTutorial" class="recurso-card" href="#" aria-disabled="true">
+          <span class="recurso-icone" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+              <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+              <line x1="8" y1="7" x2="16" y2="7"></line>
+              <line x1="8" y1="11" x2="14" y2="11"></line>
+            </svg>
+          </span>
+          <div class="recurso-conteudo">
+            <div class="recurso-topo">
+              <h3>PROs e Tutorial do sistema</h3>
+              <span id="badgeTutorial" class="modulo-status pendente">Em breve</span>
+            </div>
+            <p>Consulte procedimentos operacionais (PROs), guias passo a passo e boas práticas para utilizar cada módulo.</p>
+          </div>
+          <span class="recurso-seta" aria-hidden="true">→</span>
+        </a>
+
+        <a id="cardBasesExcel" class="recurso-card" href="#" aria-disabled="true">
+          <span class="recurso-icone" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+              <line x1="3" y1="10" x2="21" y2="10"></line>
+              <line x1="9" y1="10" x2="9" y2="20"></line>
+              <line x1="15" y1="10" x2="15" y2="20"></line>
+            </svg>
+          </span>
+          <div class="recurso-conteudo">
+            <div class="recurso-topo">
+              <h3>Bases Excel</h3>
+              <span id="badgeBasesExcel" class="modulo-status pendente">Em breve</span>
+            </div>
+            <p>Acesse planilhas de apoio, bases consolidadas e tabelas de referência para consultas e análises operacionais.</p>
+          </div>
+          <span class="recurso-seta" aria-hidden="true">→</span>
+        </a>
+      </div>
+    </section>
+
+    <footer class="rodape-portal">
+      <span id="avisoNavegacao" class="aviso-navegacao" role="status"></span>
+      <div class="rodape-info">
+        <span>Vale · Estrada de Ferro Carajás · Coordenação de Competitividade e Materiais</span>
+        <span class="rodape-credito">By: Leandro Launé</span>
+      </div>
+    </footer>
+  </div>
 </div>
 
-<script src="https://globalvale.sharepoint.com/sites/MateriaisFerroviriosVPEFC/SiteAssets/solicitacao-compras.js?v=15"></script>
+<script src="https://globalvale.sharepoint.com/sites/MateriaisFerroviriosVPEFC/SiteAssets/home-compras.js?v=12"></script>
